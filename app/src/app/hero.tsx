@@ -81,7 +81,7 @@ export function Hero() {
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <a
-                href="#board"
+                href="/board"
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-7 text-base font-semibold text-[#16132e] transition hover:bg-[#eef0ff] sm:h-14 sm:text-lg"
               >
                 Open the board
@@ -91,7 +91,7 @@ export function Hero() {
                 href="/models"
                 className="inline-flex h-12 items-center rounded-full border border-white/25 px-6 text-base font-semibold text-white transition hover:bg-white/10 sm:h-14 sm:text-lg"
               >
-                Routed models
+                See routed models
               </a>
             </div>
           </div>
