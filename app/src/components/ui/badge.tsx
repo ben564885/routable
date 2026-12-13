@@ -1,15 +1,15 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-/* shadcn/ui Badge. */
-export const badgeVariants = cva("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-medium ring-1 ring-inset", {
+/* shadcn/ui Badge API, with Polaris badge colors. */
+export const badgeVariants = cva("inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-0.5 text-[12px] font-[550] leading-4", {
   variants: {
     tone: {
-      neutral: "bg-black/[0.03] text-[#16132e]/70 ring-black/[0.08]",
-      amber: "bg-amber-50 text-amber-800 ring-amber-600/20",
-      green: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-      blue: "bg-[#eef0ff] text-[#3b3fb8] ring-[#5b5fe0]/20",
-      red: "bg-rose-50 text-rose-700 ring-rose-600/20",
+      neutral: "bg-[rgba(0,0,0,0.06)] text-[#616161]",
+      amber: "bg-[#ffd6a4] text-[#5e4200]",
+      green: "bg-[#affebf] text-[#014b40]",
+      blue: "bg-[#e0f0ff] text-[#00527c]",
+      red: "bg-[#fed1d7] text-[#8e0b21]",
     },
   },
   defaultVariants: { tone: "neutral" },

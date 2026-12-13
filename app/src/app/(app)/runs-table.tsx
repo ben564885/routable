@@ -1,64 +1,62 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ChevronDown, ChevronsUpDown } from "lucide-react";
-import { GROUP_LABEL, KIND, LABEL, Progress, StatusIcon, ago, runGroup, type Group, type Run } from "../board-view";
+import { KIND, LABEL, Progress, ago, runGroup, type Group, type Run } from "../board-view";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 
-const TONE = { approval: "amber", running: "blue", routed: "green", stopped: "neutral" } as const;
-
-function at(r: Run) {
-  const s = r.steps.find((x) => x.state === "claimed" || x.state === "blocked") ?? r.steps.find((x) => x.state !== "completed");
-  return s ? { name: LABEL[s.step], kind: KIND[s.step] } : { name: "Done", kind: "" };
-}
-
-/** One group of runs, as a table with a header row, like a task list. */
-export function RunGroup({ group, runs }: { group: Group; runs: Run[] }) {
-  const [open, setOpen] = useState(true);
+/* Polaris badge progress glyphs: incomplete, partially complete, complete. */
+function Glyph({ fill }: { fill: "none" | "half" | "full" }) {
   return (
-    <section className="mt-8 first:mt-2">
-      <button onClick={() => setOpen(!open)} className="flex items-center gap-3 text-[#16132e]">
-        <ChevronDown className={cn("size-5 text-[#16132e]/45 transition", !open && "-rotate-90")} strokeWidth={1.8} />
-        <span className="font-display text-[21px] font-bold tracking-[-0.03em]">{GROUP_LABEL[group]}</span>
-        <span className="font-display text-[21px] font-bold tracking-[-0.03em] text-[#16132e]/30">{runs.length}</span>
-      </button>
-      {open && (
-        <div className="mt-4 overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_2px_rgba(22,19,46,0.04)]">
-          <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)_110px] gap-6 bg-[#f7f7f9] px-5 py-3 text-[13.5px] text-[#16132e]/55">
-            {["Model", "Step", "Handoffs", "Started"].map((h) => (
-              <span key={h} className="flex items-center gap-1">{h}<ChevronsUpDown className="size-3.5 text-[#16132e]/30" /></span>
-            ))}
-          </div>
-          {runs.map((r) => {
-            const s = at(r);
-            const done = r.steps.filter((x) => x.state === "completed").length;
-            return (
-              <Link key={r.runId} href={`/runs/${r.runId}`} className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)_110px] items-center gap-6 border-t border-black/[0.05] px-5 py-4 text-[14.5px] transition hover:bg-[#fafafc]">
-                <span className="flex min-w-0 items-center gap-3">
-                  <StatusIcon group={group} />
-                  <span className="truncate font-medium">{r.model}</span>
-                </span>
-                <span className="min-w-0 truncate">
-                  <Badge tone={TONE[group]}>{group === "approval" ? (r.approved ? "Merging" : "Your review") : s.name}</Badge>
-                  {group === "running" && <span className="ml-2 text-[13px] text-[#16132e]/45">{s.kind}</span>}
-                </span>
-                <span className="flex items-center gap-3">
-                  <span className="flex-1"><Progress steps={r.steps} /></span>
-                  <span className="w-8 text-right text-[13px] tabular-nums text-[#16132e]/45">{done}/7</span>
-                </span>
-                <span className="text-[14px] text-[#16132e]/60">{ago(r.createdAt)}</span>
-              </Link>
-            );
-          })}
-        </div>
-      )}
-    </section>
+    <svg viewBox="0 0 12 12" className="size-3">
+      <circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray={fill === "none" ? "2 1.6" : undefined} />
+      {fill === "half" && <path d="M6 3a3 3 0 0 1 0 6Z" fill="currentColor" />}
+      {fill === "full" && <circle cx="6" cy="6" r="3" fill="currentColor" />}
+    </svg>
   );
 }
 
-export function groupRuns(runs: Run[]) {
-  const order: Group[] = ["approval", "running", "routed", "stopped"];
-  return order.map((g) => ({ group: g, runs: runs.filter((r) => runGroup(r) === g) })).filter((x) => x.runs.length);
+export function StatusBadge({ r }: { r: Run }) {
+  const g = runGroup(r);
+  if (g === "routed") return <Badge tone="green"><Glyph fill="full" />Routed</Badge>;
+  if (g === "approval") return <Badge tone="amber"><Glyph fill="half" />{r.approved ? "Merging" : "Needs approval"}</Badge>;
+  if (g === "stopped") return <Badge tone="neutral"><Glyph fill="none" />Stopped</Badge>;
+  return <Badge tone="blue"><Glyph fill="half" />Running</Badge>;
 }
+
+function at(r: Run) {
+  const s = r.steps.find((x) => x.state === "claimed" || x.state === "blocked") ?? r.steps.find((x) => x.state !== "completed");
+  return s ? `${LABEL[s.step]} · ${KIND[s.step]}` : "Done";
+}
+
+const COLS = "grid grid-cols-[minmax(0,1.6fr)_140px_minmax(0,1.2fr)_minmax(0,1.3fr)_90px] items-center gap-4";
+
+/** A Polaris IndexTable of runs. */
+export function RunsTable({ runs }: { runs: Run[] }) {
+  return (
+    <div>
+      <div className={`${COLS} h-9 border-y border-[#ebebeb] bg-[#f7f7f7] px-3 text-[12px] font-[550] text-[#616161]`}>
+        <span>Model</span><span>Status</span><span>Current step</span><span>Handoffs</span><span className="text-right">Started</span>
+      </div>
+      {runs.map((r) => {
+        const done = r.steps.filter((x) => x.state === "completed").length;
+        return (
+          <Link key={r.runId} href={`/runs/${r.runId}`} className={`${COLS} min-h-11 border-b border-[#ebebeb] px-3 py-1.5 text-[13px] transition-colors last:border-0 hover:bg-[#f7f7f7]`}>
+            <span className="truncate font-[650] text-[#303030]">{r.model}</span>
+            <span><StatusBadge r={r} /></span>
+            <span className="truncate text-[#616161]">{runGroup(r) === "routed" ? "Merged" : at(r)}</span>
+            <span className="flex items-center gap-2.5"><span className="flex-1"><Progress steps={r.steps} /></span><span className="w-7 text-right text-[12px] tabular-nums text-[#616161]">{done}/7</span></span>
+            <span className="text-right text-[#616161]">{ago(r.createdAt)}</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+export const TABS: { id: "all" | Group; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "approval", label: "Needs approval" },
+  { id: "running", label: "Running" },
+  { id: "routed", label: "Routed" },
+  { id: "stopped", label: "Stopped" },
+];

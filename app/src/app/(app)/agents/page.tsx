@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Bot } from "lucide-react";
-import { TopBar } from "../topbar";
+import { PageHeader } from "../topbar";
 
 export const metadata: Metadata = { title: "Agents · Routable" };
 
@@ -17,27 +16,24 @@ const AGENTS = [
 export default function Page() {
   return (
     <>
-      <TopBar icon={Bot} crumbs={["routable", "Agents"]} />
-      <div className="border-b border-black/[0.06] px-6 py-3.5">
-        <h1 className="font-display text-[22px] font-bold tracking-[-0.03em]">Agents</h1>
-      </div>
-      <div className="px-6 pb-12 pt-6">
-        <p className="max-w-2xl text-[14.5px] leading-relaxed text-[#16132e]/60">
+      <PageHeader title="Agents" />
+      <div>
+        <p className="mb-4 max-w-2xl text-[13px] leading-5 text-[#616161]">
           Each agent is a profile on Vercel Board. It claims only the task for its own step, posts its evidence in the run thread, and completes the task. The next task then becomes ready.
         </p>
-        <div className="mt-6 overflow-hidden rounded-2xl border border-black/[0.06]">
-          <div className="grid grid-cols-[40px_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,2.4fr)] gap-6 bg-[#f7f7f9] px-5 py-3 text-[13.5px] text-[#16132e]/55">
+        <div className="p-card">
+          <div className="grid grid-cols-[40px_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,2.4fr)] gap-4 border-b border-[#ebebeb] bg-[#f7f7f7] px-3 py-2 text-[12px] font-[550] text-[#616161]">
             <span>#</span><span>Agent</span><span>Runs on</span><span>What it does</span>
           </div>
           {AGENTS.map(([name, step, kind, text, dot], i) => (
-            <div key={name} className="grid grid-cols-[40px_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,2.4fr)] items-start gap-6 border-t border-black/[0.05] px-5 py-4 text-[14.5px]">
-              <span className="text-[13px] tabular-nums text-[#16132e]/35">{String(i + 1).padStart(2, "0")}</span>
+            <div key={name} className="grid grid-cols-[40px_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,2.4fr)] items-start gap-4 border-b border-[#ebebeb] px-3 py-2.5 text-[13px] last:border-0">
+              <span className="text-[12px] tabular-nums text-[#8a8a8a]">{String(i + 1).padStart(2, "0")}</span>
               <span>
-                <span className="flex items-center gap-2.5 font-mono text-[13.5px] font-medium"><span className={`size-2 rounded-full ${dot}`} />{name}</span>
-                <span className="ml-[18px] text-[13px] text-[#16132e]/45">{step}</span>
+                <span className="flex items-center gap-2.5 font-[650]"><span className={`size-2 rounded-full ${dot}`} />{name}</span>
+                <span className="ml-[18px] text-[12px] text-[#616161]">{step}</span>
               </span>
-              <span className="text-[#16132e]/70">{kind}</span>
-              <span className="leading-relaxed text-[#16132e]/65">{text}</span>
+              <span className="text-[#303030]">{kind}</span>
+              <span className="leading-5 text-[#616161]">{text}</span>
             </div>
           ))}
         </div>
