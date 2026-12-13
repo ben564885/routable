@@ -63,7 +63,7 @@ Model id: ${s.modelId}. Spec: ${JSON.stringify(s.spec)}.
 Reply with a 3-line summary of what you wrote.`,
     );
     const sha = commitAndPush(s, `Add ${s.modelId} adapter (written by Factory Droid)`);
-    const diff = sh("git", ["diff", "--stat", "origin/main"], worktree(s));
+    const diff = sh("git", ["diff", "--stat", "origin/main...HEAD"], worktree(s));
     await say(`**Adapter written** · commit \`${sha}\`\n\`\`\`\n${diff}\n\`\`\`\n${out.slice(-800)}`);
     return `adapter at ${sha}`;
   },
@@ -178,12 +178,16 @@ async function loop(step: Step) {
   for (;;) {
     let claim: Claim | null = null;
     try {
-      const ac = new AbortController();
-      const timer = setTimeout(() => ac.abort(), 30_000);
-      claim = (await Promise.race([
-        me.tasks.claim({ channel: CHANNEL, label: { step }, wait: 10, lease: 900 }, { signal: ac.signal } as never),
-        new Promise((r) => setTimeout(() => r(null), 31_000)),
-      ]).finally(() => clearTimeout(timer))) as Claim | null;
+      // List the ready tasks for this step, then claim one by its id. A claim by id answers at once,
+      // so no claim is ever granted after this loop has stopped waiting for it.
+      const { tasks: ready } = (await team.tasks.list({ channel: CHANNEL, label: { step }, state: "ready", limit: 5 } as never)) as unknown as {
+        tasks: { message: { id: string } }[];
+      };
+      if (!ready.length) {
+        await new Promise((r) => setTimeout(r, 3000));
+        continue;
+      }
+      claim = (await me.tasks.claim(ready[0].message.id, { lease: 900 } as never).catch(() => null)) as Claim | null;
       if (!claim) continue;
       const s = await loadOrRebuildRun(claim.task.labels.run);
       const say = (text: string) => me.reply(claim!.task.id, text);
