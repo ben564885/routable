@@ -13,16 +13,16 @@ export async function startRun(modelId: string, source = "", requestedBy = "Voxl
   } as never);
   const rootId = (root as { id: string }).id;
 
-  const tasks = await team.tasks.createMany(
-    CHANNEL,
-    STEPS.map((step, i) => ({
-      key: step,
+  // One task per step. Each waits for the step before it, so only one agent can claim at a time.
+  const tasks: { id: string }[] = [];
+  for (const [i, step] of STEPS.entries()) {
+    const { task } = await team.tasks.create(CHANNEL, {
       text: `${i + 1}. ${AGENTS[step].title} · \`${modelId}\``,
       labels: { run: runId, step, model: modelId },
-      needs: i ? [{ key: STEPS[i - 1] }] : [],
-    })),
-    { id: runId },
-  );
+      needs: i ? [tasks[i - 1].id] : [],
+    } as never);
+    tasks.push(task as { id: string });
+  }
 
   const state: RunState = {
     runId,

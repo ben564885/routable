@@ -3,6 +3,14 @@ import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+/**
+ * The project's OIDC token is for AI Gateway and Sandbox only. Board must act as the person
+ * running the floor (their \`vercel login\`), with one profile per agent, so take it out of the env.
+ */
+export const OIDC = process.env.VERCEL_OIDC_TOKEN ?? "";
+delete process.env.VERCEL_OIDC_TOKEN;
+process.env.AI_GATEWAY_API_KEY ??= OIDC;
+
 export const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 export const CHANNEL = "routable";
 export const team = board({ team: "ben564885s-projects" } as Parameters<typeof board>[0]);
@@ -77,7 +85,7 @@ export function droid(s: RunState, prompt: string, onLine?: (l: string) => void)
     const p = spawn(
       bin,
       ["exec", "-m", process.env.DROID_MODEL ?? "anthropic/claude-sonnet-5.5", "--auto", "high", "--cwd", worktree(s), prompt],
-      { env: { ...process.env, AI_GATEWAY_API_KEY: process.env.VERCEL_OIDC_TOKEN ?? "" }, stdio: ["ignore", "pipe", "pipe"] },
+      { env: { ...process.env, AI_GATEWAY_API_KEY: OIDC }, stdio: ["ignore", "pipe", "pipe"] },
     );
     let out = "", err = "";
     p.stdout.on("data", (d) => { out += d; onLine?.(String(d)); });

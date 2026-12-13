@@ -1,4 +1,8 @@
 import { Sandbox } from "@vercel/sandbox";
+import { readFileSync } from "node:fs";
+import { OIDC } from "./lib.ts";
+
+const project = JSON.parse(readFileSync(new URL("../app/.vercel/project.json", import.meta.url), "utf8"));
 
 const REPO = "https://github.com/ben564885/routable.git";
 
@@ -10,7 +14,7 @@ export async function inSandbox(
 ) {
   const env: Record<string, string> = {
     GROQ_API_KEY: process.env.GROQ_API_KEY ?? "",
-    VERCEL_OIDC_TOKEN: process.env.VERCEL_OIDC_TOKEN ?? "",
+    VERCEL_OIDC_TOKEN: OIDC,
     AI_SDK_LOG_WARNINGS: "false",
   };
   const sandbox = await Sandbox.create({
@@ -18,6 +22,9 @@ export async function inSandbox(
     runtime: "node24",
     timeout: 10 * 60_000,
     env,
+    token: OIDC,
+    teamId: project.orgId,
+    projectId: project.projectId,
   } as Parameters<typeof Sandbox.create>[0]);
   log(`sandbox ${sandbox.sandboxId} started on ${revision}`);
   try {
