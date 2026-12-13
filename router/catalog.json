@@ -1,0 +1,22 @@
+[
+  {
+    "id": "groq/whisper-large-v3-turbo",
+    "vendor": "Groq",
+    "name": "Whisper Large v3 Turbo",
+    "access": "vendor-direct",
+    "pricePerMinute": 0.000667,
+    "languages": ["en", "es", "fr", "de", "pt"],
+    "status": "routed",
+    "addedAt": "2026-10-02"
+  },
+  {
+    "id": "assemblyai/universal-2",
+    "vendor": "AssemblyAI",
+    "name": "Universal-2",
+    "access": "ai-gateway",
+    "pricePerMinute": 0.0025,
+    "languages": ["en", "es", "fr", "de"],
+    "status": "routed",
+    "addedAt": "2026-08-19"
+  }
+]

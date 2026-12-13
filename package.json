@@ -1,0 +1,13 @@
+{
+  "name": "voxline-router",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "node --env-file-if-exists=.env.local bench/bench.ts",
+    "contract": "node --env-file-if-exists=.env.local router/test/contract.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/gateway": "^4.0.167",
+    "ai": "^7.1.5"
+  }
+}
