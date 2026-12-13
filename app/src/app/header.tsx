@@ -37,5 +37,5 @@ export function Header() {
 /** The Routable mark: one input, three routes, the chosen one in green. Source: public/logo.svg. */
 export function Logo({ size = 28 }: { size?: number; dark?: boolean }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/logo.svg" alt="Routable" width={size} height={size} className="shrink-0 rounded-[8px] ring-1 ring-white/15" />;
+  return <img src="/logo.svg" alt="Routable" width={size} height={size} className="shrink-0" />;
 }
