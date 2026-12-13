@@ -3,7 +3,7 @@ node_modules
 !.env.example
 .vercel
 .next
-runs/
+/runs/
 *.log
 .DS_Store
 sleigh-the-backlog-brief.md
