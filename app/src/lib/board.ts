@@ -2,6 +2,7 @@ import "server-only";
 import { board } from "@vercel/board";
 
 export const CHANNEL = "routable";
+export const TASKS = "routable-tasks";
 export const STEPS = ["spec", "adapter", "bench", "gate", "wiring", "qa", "review"] as const;
 export type Step = (typeof STEPS)[number];
 
@@ -43,7 +44,9 @@ export async function listRuns(): Promise<RunSummary[]> {
   };
   const runs = await Promise.all(
     threads.map(async ({ message: m }) => {
-      const { tasks } = (await t.tasks.list({ channel: CHANNEL, label: { run: m.labels.run }, state: "all", limit: 20 } as never)) as unknown as {
+      const list = async (channel: string) => ((await t.tasks.list({ channel, label: { run: m.labels.run }, state: "all", limit: 20 } as never)) as unknown as { tasks: unknown[] }).tasks;
+      const found = await list(TASKS);
+      const { tasks } = { tasks: found.length ? found : await list(CHANNEL) } as unknown as {
         tasks: { message: Msg }[];
       };
       const steps = STEPS.map((step) => {
@@ -124,7 +127,7 @@ export async function createRun(modelId: string, source: string | undefined, req
   } as never);
   let prev: string | undefined;
   for (const [i, step] of STEPS.entries()) {
-    const { task } = (await t.tasks.create(CHANNEL, {
+    const { task } = (await t.tasks.create(TASKS, {
       text: `${i + 1}. ${TITLES[step]} · \`${modelId}\``,
       labels: { run: runId, step, model: modelId },
       needs: prev ? [prev] : [],

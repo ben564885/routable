@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { generateText } from "ai";
 import { gateway } from "@ai-sdk/gateway";
 import {
-  AGENTS, CHANNEL, STEPS, ROOT, team, slack, rebaseOnMain, loadRun, loadOrRebuildRun, saveRun, droid, ensureWorktree, commitAndPush, sh, worktree, pct, usd,
+  AGENTS, CHANNEL, TASKS, STEPS, ROOT, team, slack, rebaseOnMain, loadRun, loadOrRebuildRun, saveRun, droid, ensureWorktree, commitAndPush, sh, worktree, pct, usd,
   type RunState, type Step, type Spec, type BenchRow,
 } from "./lib.ts";
 import { inSandbox } from "./sandbox.ts";
@@ -188,7 +188,7 @@ async function loop(step: Step) {
     try {
       // List the ready tasks for this step, then claim one by its id. A claim by id answers at once,
       // so no claim is ever granted after this loop has stopped waiting for it.
-      const { tasks: ready } = (await team.tasks.list({ channel: CHANNEL, label: { step }, state: "ready", limit: 5 } as never)) as unknown as {
+      const { tasks: ready } = (await team.tasks.list({ channel: TASKS, label: { step }, state: "ready", limit: 5 } as never)) as unknown as {
         tasks: { message: { id: string } }[];
       };
       if (!ready.length) {
@@ -199,7 +199,7 @@ async function loop(step: Step) {
       if (!claim) continue;
       const s = await loadOrRebuildRun(claim.task.labels.run);
       const say = (text: string) => me.reply(claim!.task.id, text);
-      const announce = async (text: string) => { await me.reply(s.rootId, text); await slack(s, text); };
+      const announce = async (text: string) => { await me.reply(s.rootId, text); };
       console.log(`[${step}] claimed #${claim.task.id} (${s.modelId})`);
       const renew = setInterval(() => claim!.renew(900).catch(() => {}), 240_000);
       try {
@@ -240,7 +240,6 @@ async function approvals() {
         await c.complete(`merged ${s.pr}`);
         await team.label(s.rootId, { merged: "yes" } as never);
         await rel.reply(s.rootId, `🟢 Merged ${s.pr}. \`${s.modelId}\` is routable. Vercel is redeploying the Models page.`);
-        await slack(s, `:large_green_circle: Approved and merged ${s.pr}. \`${s.modelId}\` is routable. Models page: https://routable.vercel.app/models`);
         console.log(`[approvals] merged ${s.pr}`);
       }
     } catch (e) {
@@ -249,5 +248,66 @@ async function approvals() {
   }
 }
 
-console.log(`factory floor up: ${STEPS.join(", ")} + approvals`);
-await Promise.all([...STEPS.map(loop), approvals()]);
+/*
+ * Commands: what people write in #routable, in Slack (through the Board's Slack mirror) or on the web.
+ *   a new message "add <vendor>/<model>"  → starts a run in that message's thread
+ *   a reply "approve" in a run's thread   → the release agent merges the PR
+ *   a reply "reject" in a run's thread    → the PR is closed and the run stops
+ */
+type Ev = { type: string; message?: { id: string; re: string | null; text: string; labels?: Record<string, string>; author?: { name?: string; handle?: string } | null } };
+const ADD = /^\s*(?:add|route|bench(?:mark)?)\s+`?([a-z0-9][\w.-]*\/[\w.-]+)`?\s*$/i;
+const APPROVE = /^\s*(approve|approved|lgtm|ship it|merge it)\b/i;
+const REJECT = /^\s*(reject|rejected|don't merge|do not merge)\b/i;
+
+async function command(m: NonNullable<Ev["message"]>) {
+  const who = m.author?.name ?? m.author?.handle ?? "someone";
+  const text = m.text.replace(/<@[^>]+>|@\[[^\]]+\]/g, "").trim();
+  if (!m.re) {
+    const add = text.match(ADD);
+    if (!add) return;
+    console.log(`[commands] ${who}: add ${add[1]}`);
+    const { startRun } = await import("./start.ts");
+    await startRun(add[1], "", who, m.id);
+    return;
+  }
+  const yes = APPROVE.test(text), no = REJECT.test(text);
+  if (!yes && !no) return;
+  const root = (await team.thread(m.re)) as unknown as { message: { id: string; labels: Record<string, string> } };
+  const l = root.message.labels ?? {};
+  if (l.kind !== "run" || l.merged || l.rejected) return;
+  const s = await loadOrRebuildRun(l.run);
+  const review = s.tasks.review ? ((await team.thread(s.tasks.review)) as unknown as { message: { task?: { state: string } } }).message.task?.state : undefined;
+  const rel = team.as(AGENTS.review.profile);
+  if (review !== "blocked" || !s.pr) {
+    await rel.reply(s.rootId, `Not ready for a decision yet. The PR opens when bench, gate and QA pass.`);
+    return;
+  }
+  if (yes) {
+    console.log(`[commands] ${who}: approve ${s.runId}`);
+    await team.label(s.rootId, { approved: "yes" } as never);
+    await rel.reply(s.rootId, `Approved by ${who}. Rebasing and merging ${s.pr}…`);
+  } else {
+    console.log(`[commands] ${who}: reject ${s.runId}`);
+    try { sh("gh", ["pr", "close", s.pr, "--repo", "ben564885/routable", "--comment", `Rejected by ${who} in #routable.`]); } catch {}
+    await team.tasks.cancel(s.tasks.review!, `Rejected by ${who}`).catch(() => {});
+    await team.label(s.rootId, { rejected: "yes" } as never);
+    await rel.reply(s.rootId, `Rejected by ${who}. Closed ${s.pr}. \`${s.modelId}\` stays out of the router.`);
+  }
+}
+
+async function commands() {
+  for (;;) {
+    try {
+      for await (const ev of team.events({ channel: CHANNEL } as never) as AsyncIterable<Ev>) {
+        if (ev.type !== "message.posted" || !ev.message) continue;
+        await command(ev.message).catch((e) => console.error("[commands]", (e as Error).message));
+      }
+    } catch (e) {
+      console.error("[commands] feed", (e as Error).message);
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+  }
+}
+
+console.log(`factory floor up: ${STEPS.join(", ")} + approvals + commands`);
+await Promise.all([...STEPS.map(loop), approvals(), commands()]);

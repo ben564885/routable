@@ -13,6 +13,8 @@ process.env.AI_GATEWAY_API_KEY ??= OIDC;
 
 export const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 export const CHANNEL = "routable";
+/** Tasks live in their own channel, so the Slack mirror of #routable shows one thread per run. */
+export const TASKS = "routable-tasks";
 export const team = board({ team: "ben564885s-projects" } as Parameters<typeof board>[0]);
 
 export const STEPS = ["spec", "adapter", "bench", "gate", "wiring", "qa", "review"] as const;
@@ -77,7 +79,9 @@ export async function loadOrRebuildRun(runId: string): Promise<RunState> {
   };
   const root = threads[0]?.message;
   if (!root) throw new Error(`no run root for ${runId}`);
-  const { tasks } = (await team.tasks.list({ channel: CHANNEL, label: { run: runId }, state: "all", limit: 20 } as never)) as unknown as {
+  const list = async (channel: string) => ((await team.tasks.list({ channel, label: { run: runId }, state: "all", limit: 20 } as never)) as unknown as { tasks: unknown[] }).tasks;
+  const found = await list(TASKS);
+  const { tasks } = { tasks: found.length ? found : await list(CHANNEL) } as unknown as {
     tasks: { message: { id: string; labels: Record<string, string> } }[];
   };
   const modelId = root.labels.model;
@@ -152,19 +156,16 @@ export function commitAndPush(s: RunState, message: string): string {
 export const pct = (x: number) => `${(x * 100).toFixed(2)}%`;
 export const usd = (x: number) => `$${x.toFixed(4)}`;
 
-/** Mirror a run into Slack #routable: one thread per run. Does nothing without SLACK_BOT_TOKEN. */
+/**
+ * Progress for people: a reply in the run's thread on #routable.
+ * Vercel Board mirrors #routable to Slack both ways, so this shows in Slack too.
+ */
 export async function slack(s: RunState, text: string): Promise<void> {
-  if (!process.env.SLACK_BOT_TOKEN) return;
   try {
-    const { say } = await import("../slack/seed.ts");
-    if (!s.slackTs) {
-      const root = await say("routable", "routable", `:new: *New model: \`${s.modelId}\`*. Agents are on it. Live: https://routable.vercel.app/runs/${s.runId}`);
-      s.slackTs = root.ts;
-      saveRun(s);
-    }
-    await say("routable", "routable", text, s.slackTs);
+    const md = text.replace(/:white_check_mark:/g, "✅").replace(/(^|\s)\*([^*\n]+)\*/g, "$1**$2**");
+    await team.reply(s.rootId, md);
   } catch (e) {
-    console.error("[slack]", (e as Error).message);
+    console.error("[thread]", (e as Error).message);
   }
 }
 
