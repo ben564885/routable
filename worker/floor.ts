@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { generateText } from "ai";
 import { gateway } from "@ai-sdk/gateway";
 import {
-  AGENTS, CHANNEL, STEPS, ROOT, team, loadRun, saveRun, droid, ensureWorktree, commitAndPush, sh, worktree, pct, usd,
+  AGENTS, CHANNEL, STEPS, ROOT, team, loadRun, loadOrRebuildRun, saveRun, droid, ensureWorktree, commitAndPush, sh, worktree, pct, usd,
   type RunState, type Step, type Spec, type BenchRow,
 } from "./lib.ts";
 import { inSandbox } from "./sandbox.ts";
@@ -185,7 +185,7 @@ async function loop(step: Step) {
         new Promise((r) => setTimeout(() => r(null), 31_000)),
       ]).finally(() => clearTimeout(timer))) as Claim | null;
       if (!claim) continue;
-      const s = loadRun(claim.task.labels.run);
+      const s = await loadOrRebuildRun(claim.task.labels.run);
       const say = (text: string) => me.reply(claim!.task.id, text);
       const announce = (text: string) => me.reply(s.rootId, text);
       console.log(`[${step}] claimed #${claim.task.id} (${s.modelId})`);
@@ -216,7 +216,7 @@ async function approvals() {
       const { threads } = await team.threads({ channel: CHANNEL, label: { kind: "run", approved: "yes" } } as never);
       for (const t of threads as { message: { id: string; labels: Record<string, string> } }[]) {
         if (t.message.labels.merged) continue;
-        const s = loadRun(t.message.labels.run);
+        const s = await loadOrRebuildRun(t.message.labels.run);
         if (!s.pr) continue;
         sh("gh", ["pr", "merge", s.pr, "--squash", "--repo", "ben564885/routable"]);
         const rel = team.as(AGENTS.review.profile);

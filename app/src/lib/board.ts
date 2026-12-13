@@ -98,3 +98,38 @@ export function currentStep(r: RunSummary): { step: Step | "done"; state: string
   const next = r.steps.find((s) => s.state !== "completed" && s.state !== "canceled");
   return next ? { step: next.step, state: next.state } : { step: "done", state: "completed" };
 }
+
+/** Speech models on AI Gateway that are not routed yet: what the "Start a run" control offers. */
+export const CANDIDATES = [
+  "elevenlabs/scribe-v2",
+  "google/gemini-3.5-transcribe",
+  "fish-audio/transcribe-2-pro",
+  "fish-audio/transcribe-1",
+  "assemblyai/stt-3.7",
+] as const;
+
+const TITLES: Record<Step, string> = {
+  spec: "Spec the model", adapter: "Write the adapter", bench: "Benchmark in a Sandbox", gate: "Decide: route it?",
+  wiring: "Wire catalog, price, changelog", qa: "QA: real call + billing", review: "Open the PR for approval",
+};
+
+/** Same as worker/start.ts: a root post, then seven tasks, each waiting for the one before it. */
+export async function createRun(modelId: string, source: string | undefined, requestedBy: string) {
+  const t = team();
+  const slug = modelId.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+  const runId = `${slug}-${Date.now().toString(36)}`;
+  await t.post(CHANNEL, {
+    text: `**New model: \`${modelId}\`**\n${source ? `Source: ${source}\n` : ""}Requested by ${requestedBy}. Done when the model is benchmarked, routed at the right price, tested, and a person approves the PR.`,
+    labels: { kind: "run", run: runId, model: modelId },
+  } as never);
+  let prev: string | undefined;
+  for (const [i, step] of STEPS.entries()) {
+    const { task } = (await t.tasks.create(CHANNEL, {
+      text: `${i + 1}. ${TITLES[step]} · \`${modelId}\``,
+      labels: { run: runId, step, model: modelId },
+      needs: prev ? [prev] : [],
+    } as never)) as unknown as { task: { id: string } };
+    prev = task.id;
+  }
+  return runId;
+}

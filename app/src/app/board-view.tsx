@@ -61,6 +61,35 @@ function status(r: Run) {
   return { text: "In progress", cls: "bg-sky-400/15 text-sky-300" };
 }
 
+const CANDIDATES = ["elevenlabs/scribe-v2", "google/gemini-3.5-transcribe", "fish-audio/transcribe-2-pro", "fish-audio/transcribe-1", "assemblyai/stt-3.7"];
+
+function StartRun() {
+  const [model, setModel] = useState(CANDIDATES[0]);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  async function start() {
+    setBusy(true);
+    setNote(null);
+    const r = await fetch("/api/runs", { method: "POST", body: JSON.stringify({ model }) }).then((x) => x.json()).catch((e) => ({ ok: false, error: String(e) }));
+    setBusy(false);
+    setNote(r.ok ? "Run posted to the Board. The planner picks it up in a few seconds." : r.error);
+  }
+  return (
+    <div className="flex flex-col items-start gap-2 sm:items-end">
+      <div className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] p-1 pl-4">
+        <span className="text-xs font-semibold uppercase tracking-[0.12em] text-white/45">New model</span>
+        <select value={model} onChange={(e) => setModel(e.target.value)} className="bg-transparent font-mono text-sm text-white outline-none">
+          {CANDIDATES.map((m) => <option key={m} value={m} className="bg-[#0d0b1a]">{m}</option>)}
+        </select>
+        <button onClick={start} disabled={busy} className="h-9 rounded-full bg-white px-4 text-sm font-semibold text-[#16132e] transition hover:bg-[#eef0ff] disabled:opacity-50">
+          {busy ? "Posting…" : "Start a run"}
+        </button>
+      </div>
+      {note && <p className="text-xs text-white/60">{note}</p>}
+    </div>
+  );
+}
+
 export function BoardView() {
   const { runs, error } = useRuns();
   return (
@@ -70,12 +99,13 @@ export function BoardView() {
           <h2 className="font-display text-2xl font-bold tracking-[-0.03em] sm:text-3xl">The board</h2>
           <p className="mt-1 text-white/60">Live from Vercel Board, channel <code className="font-mono text-white/80">routable</code>. Updates every few seconds.</p>
         </div>
-        <div className="flex items-center gap-4 text-xs text-white/55">
+        <StartRun />
+      </div>
+      <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-white/55">
           {[["completed", "done"], ["claimed", "working"], ["blocked", "needs you"], ["failed", "failed"]].map(([s, t]) => (
             <span key={s} className="flex items-center gap-1.5"><StepDot state={s} /> {t}</span>
           ))}
         </div>
-      </div>
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-white/10">
         <div className="hidden grid-cols-[minmax(0,1.6fr)_repeat(7,minmax(0,1fr))_minmax(0,0.9fr)] gap-2 border-b border-white/10 bg-white/[0.03] px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/45 md:grid">

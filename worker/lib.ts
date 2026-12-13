@@ -68,6 +68,27 @@ export const runFile = (runId: string) => join(runsDir, runId, "state.json");
 export function loadRun(runId: string): RunState {
   return JSON.parse(readFileSync(runFile(runId), "utf8"));
 }
+/** A run started from the website has no local state yet: rebuild it from the Board's root post and tasks. */
+export async function loadOrRebuildRun(runId: string): Promise<RunState> {
+  if (existsSync(runFile(runId))) return loadRun(runId);
+  const { threads } = (await team.threads({ channel: CHANNEL, label: { kind: "run", run: runId } } as never)) as unknown as {
+    threads: { message: { id: string; labels: Record<string, string> } }[];
+  };
+  const root = threads[0]?.message;
+  if (!root) throw new Error(`no run root for ${runId}`);
+  const { tasks } = (await team.tasks.list({ channel: CHANNEL, label: { run: runId }, state: "all", limit: 20 } as never)) as unknown as {
+    tasks: { message: { id: string; labels: Record<string, string> } }[];
+  };
+  const modelId = root.labels.model;
+  const slug = modelId.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+  const s: RunState = {
+    runId, rootId: root.id, modelId, slug, branch: `add/${slug}`,
+    tasks: Object.fromEntries(tasks.map((t) => [t.message.labels.step, t.message.id])),
+  } as RunState;
+  saveRun(s);
+  return s;
+}
+
 export function saveRun(s: RunState) {
   mkdirSync(join(runsDir, s.runId), { recursive: true });
   writeFileSync(runFile(s.runId), JSON.stringify(s, null, 2));
