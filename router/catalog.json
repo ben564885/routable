@@ -5,9 +5,21 @@
     "name": "Whisper Large v3 Turbo",
     "access": "vendor-direct",
     "pricePerMinute": 0.000667,
-    "languages": ["en", "es", "fr", "de", "pt"],
+    "languages": [
+      "en",
+      "es",
+      "fr",
+      "de",
+      "pt"
+    ],
     "status": "routed",
-    "addedAt": "2026-10-02"
+    "addedAt": "2026-10-02",
+    "bench": {
+      "wer": 0.029,
+      "latencyP50Ms": 228,
+      "clips": 20,
+      "date": "2026-12-13"
+    }
   },
   {
     "id": "assemblyai/universal-2",
@@ -15,8 +27,37 @@
     "name": "Universal-2",
     "access": "ai-gateway",
     "pricePerMinute": 0.0025,
-    "languages": ["en", "es", "fr", "de"],
+    "languages": [
+      "en",
+      "es",
+      "fr",
+      "de"
+    ],
     "status": "routed",
-    "addedAt": "2026-08-19"
+    "addedAt": "2026-08-19",
+    "bench": {
+      "wer": 0.0156,
+      "latencyP50Ms": 3623,
+      "clips": 20,
+      "date": "2026-12-13"
+    }
+  },
+  {
+    "id": "elevenlabs/scribe-v2",
+    "vendor": "ElevenLabs",
+    "name": "Scribe v2",
+    "access": "ai-gateway",
+    "pricePerMinute": 0.003667,
+    "languages": [
+      "multilingual"
+    ],
+    "status": "routed",
+    "bench": {
+      "wer": 0.0246,
+      "latencyP50Ms": 448,
+      "clips": 20,
+      "date": "2026-12-13"
+    },
+    "addedAt": "2026-12-13"
   }
 ]
