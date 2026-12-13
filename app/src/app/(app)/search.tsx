@@ -18,7 +18,7 @@ const label = "px-2.5 pb-1 pt-2.5 text-[12px] font-[650] text-[#616161]";
 const icon = "text-[#4a4a4a] [&_svg]:size-4";
 
 /** ⌘K command palette, built from UI SDK Command inside a UI SDK Dialog. Searches runs, routed models, agents and pages. */
-export function SearchBox({ models }: { models: { id: string; name: string }[] }) {
+export function SearchBox({ models, className }: { models: { id: string; name: string }[]; className?: string }) {
   const router = useRouter();
   const { runs } = useRuns(8000);
   const [open, setOpen] = useState(false);
@@ -26,9 +26,9 @@ export function SearchBox({ models }: { models: { id: string; name: string }[] }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger shortcut="mod+k" className="mx-auto flex h-9 w-full max-w-[600px] items-center gap-2 rounded-[10px] border border-[#4a4a4a] bg-[#303030] px-3 text-[13px] text-[#b5b5b5] transition hover:border-[#616161]">
+      <DialogTrigger shortcut="mod+k" className={className ?? "flex h-9 w-full items-center gap-2 rounded-[10px] bg-[#303030] px-3 text-[13px] text-[#b5b5b5] transition hover:bg-[#3a3a3a]"}>
         <Search className="size-4" strokeWidth={2} />
-        Search runs, models, agents
+        Search
         <kbd className="ml-auto rounded-md bg-[#4a4a4a] px-1.5 text-[11px] text-[#cccccc]">⌘K</kbd>
       </DialogTrigger>
       <DialogBackdrop className="fixed inset-0 z-50 bg-[rgba(26,26,26,0.35)] transition-opacity data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
@@ -40,7 +40,7 @@ export function SearchBox({ models }: { models: { id: string; name: string }[] }
             <CommandInput aria-label="Search" placeholder="Search runs, models, agents and pages" className="h-full w-full bg-transparent text-[14px] text-[#303030] outline-none placeholder:text-[#8a8a8a]" />
             <kbd className="rounded-md bg-[#f1f1f1] px-1.5 text-[11px] text-[#616161]">esc</kbd>
           </div>
-          <CommandEmpty className="px-4 py-10 text-center text-[13px] text-[#616161]">No results.</CommandEmpty>
+          <CommandEmpty className="hidden px-4 py-10 data-[empty]:block text-center text-[13px] text-[#616161]">No results.</CommandEmpty>
           <CommandList className="max-h-[min(420px,60vh)] overflow-y-auto p-1.5">
             <CommandGroup>
               <CommandGroupLabel className={label}>Runs</CommandGroupLabel>
