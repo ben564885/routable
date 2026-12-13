@@ -154,3 +154,20 @@ export async function startLaunch(id: string) {
   if (!launches.some((l) => l.id === id)) throw new Error("That launch is already running or gone.");
   await team().reply(id, "start");
 }
+
+const CONFIG = "routable-config";
+type ConfigMsg = { id: string; labels: Record<string, string> };
+
+/** The scout's daily run time, "HH:MM" Pacific. Stored as a label on a Board post in a channel that does not sync to Slack. */
+export async function getScoutSchedule(): Promise<{ at: string; id: string | null }> {
+  const { threads } = (await team().threads({ channel: CONFIG, label: { kind: "scout-schedule" }, limit: 1 } as never)) as unknown as { threads: { message: ConfigMsg }[] };
+  const m = threads[0]?.message;
+  return { at: m?.labels.at ?? "08:00", id: m?.id ?? null };
+}
+
+export async function setScoutSchedule(at: string) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(at)) throw new Error("Use HH:MM.");
+  const { id } = await getScoutSchedule();
+  if (id) await team().label(id, { set: { at } } as never);
+  else await team().post(CONFIG, { text: "Scout schedule: when the daily launch detector runs.", labels: { kind: "scout-schedule", at, tz: "America/Los_Angeles" } } as never);
+}

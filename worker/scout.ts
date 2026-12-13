@@ -5,6 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 import { CHANNEL, agent, team } from "./lib.ts";
+import { nowAt, scheduleMessage } from "./schedule.ts";
 
 const WINDOW_DAYS = 60;
 const SKIP = /live|realtime|streaming/i; // the bench sends whole files; streaming models need another harness
@@ -43,10 +44,19 @@ export async function scoutOnce(): Promise<number> {
   return fresh.length;
 }
 
-/** Check on start, then every 30 minutes. */
+/** Check once on start, then every day at the time set on the Board (Pacific time). The web app changes that time. */
 export async function scout() {
+  try { await scoutOnce(); } catch (e) { console.error("[scout]", (e as Error).message); }
+  let lastDay = "";
   for (;;) {
-    try { await scoutOnce(); } catch (e) { console.error("[scout]", (e as Error).message); }
-    await new Promise((r) => setTimeout(r, 30 * 60_000));
+    await new Promise((r) => setTimeout(r, 30_000));
+    try {
+      const at = (await scheduleMessage()).labels.at ?? "08:00";
+      const { hm, day } = nowAt();
+      if (hm >= at && day !== lastDay && hm < `${String(Number(at.slice(0, 2)) + 1).padStart(2, "0")}${at.slice(2)}`) {
+        lastDay = day;
+        console.log(`[scout] daily run at ${at} PT: ${await scoutOnce()} new launch(es)`);
+      }
+    } catch (e) { console.error("[scout]", (e as Error).message); }
   }
 }
