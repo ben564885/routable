@@ -78,19 +78,36 @@ export function sh(cmd: string, args: string[], cwd = ROOT): string {
   return execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 }
 
-/** Run a Factory Droid headless in the run's worktree. Streams nothing; returns its final text. */
-export function droid(s: RunState, prompt: string, onLine?: (l: string) => void): Promise<string> {
+/** Run a Factory Droid headless in the run's worktree, with a time limit and one retry on a faster model. */
+export async function droid(s: RunState, prompt: string, onLine?: (l: string) => void): Promise<string> {
+  const models = [process.env.DROID_MODEL ?? "anthropic/claude-sonnet-5.5", "anthropic/claude-haiku-5.5"];
+  let last: Error | undefined;
+  for (const model of models) {
+    try {
+      return await droidOnce(s, prompt, model, 7 * 60_000, onLine);
+    } catch (e) {
+      last = e as Error;
+      console.error(`[droid] ${model} failed: ${last.message.slice(0, 200)}`);
+    }
+  }
+  throw last;
+}
+
+function droidOnce(s: RunState, prompt: string, model: string, timeoutMs: number, onLine?: (l: string) => void): Promise<string> {
   return new Promise((resolve, reject) => {
     const bin = join(process.env.HOME!, ".local/bin/droid");
-    const p = spawn(
-      bin,
-      ["exec", "-m", process.env.DROID_MODEL ?? "anthropic/claude-sonnet-5.5", "--auto", "high", "--cwd", worktree(s), prompt],
-      { env: { ...process.env, AI_GATEWAY_API_KEY: OIDC }, stdio: ["ignore", "pipe", "pipe"] },
-    );
+    const p = spawn(bin, ["exec", "-m", model, "--auto", "high", "--cwd", worktree(s), prompt], {
+      env: { ...process.env, AI_GATEWAY_API_KEY: OIDC },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const timer = setTimeout(() => p.kill("SIGTERM"), timeoutMs);
     let out = "", err = "";
     p.stdout.on("data", (d) => { out += d; onLine?.(String(d)); });
     p.stderr.on("data", (d) => (err += d));
-    p.on("close", (code) => (code === 0 ? resolve(out.trim()) : reject(new Error(`droid exited ${code}: ${(err || out).slice(-500)}`))));
+    p.on("close", (code) => {
+      clearTimeout(timer);
+      code === 0 ? resolve(out.trim()) : reject(new Error(`droid (${model}) exited ${code}: ${(err || out).slice(-500)}`));
+    });
   });
 }
 

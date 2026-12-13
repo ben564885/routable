@@ -178,7 +178,12 @@ async function loop(step: Step) {
   for (;;) {
     let claim: Claim | null = null;
     try {
-      claim = (await me.tasks.claim({ channel: CHANNEL, label: { step }, wait: 20, lease: 900 })) as Claim | null;
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 30_000);
+      claim = (await Promise.race([
+        me.tasks.claim({ channel: CHANNEL, label: { step }, wait: 10, lease: 900 }, { signal: ac.signal } as never),
+        new Promise((r) => setTimeout(() => r(null), 31_000)),
+      ]).finally(() => clearTimeout(timer))) as Claim | null;
       if (!claim) continue;
       const s = loadRun(claim.task.labels.run);
       const say = (text: string) => me.reply(claim!.task.id, text);

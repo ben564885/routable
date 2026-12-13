@@ -1,0 +1,100 @@
+import "server-only";
+import { board } from "@vercel/board";
+
+export const CHANNEL = "routable";
+export const STEPS = ["spec", "adapter", "bench", "gate", "wiring", "qa", "review"] as const;
+export type Step = (typeof STEPS)[number];
+
+export const AGENTS: Record<Step, { label: string; who: string; kind: string }> = {
+  spec: { label: "Spec", who: "planner", kind: "AI SDK · AI Gateway" },
+  adapter: { label: "Adapter", who: "adapter-droid", kind: "Factory Droid" },
+  bench: { label: "Bench", who: "bench", kind: "Vercel Sandbox" },
+  gate: { label: "Gate", who: "gate", kind: "Rule" },
+  wiring: { label: "Wiring", who: "wiring-droid", kind: "Factory Droid" },
+  qa: { label: "QA", who: "qa", kind: "Vercel Sandbox" },
+  review: { label: "Review", who: "release", kind: "Human gate" },
+};
+
+export const team = () => board({ team: "ben564885s-projects" } as never);
+
+type Labels = Record<string, string>;
+type Author = { handle?: string; name?: string; profile?: string | null; actor?: string };
+export type Msg = { id: string; text: string; labels: Labels; createdAt: string; by: Author; task?: TaskInfo };
+export type TaskInfo = { state: string; claim: { actor: string; until: string } | null; result: string | null; reason: string | null; blocked: { reason: string } | null };
+
+export type RunSummary = {
+  runId: string;
+  rootId: string;
+  model: string;
+  createdAt: string;
+  approved: boolean;
+  merged: boolean;
+  steps: { step: Step; id: string; state: string; result: string | null }[];
+};
+
+export function authorName(by: Author): string {
+  return by.profile ?? by.handle ?? by.name ?? "someone";
+}
+
+export async function listRuns(): Promise<RunSummary[]> {
+  const t = team();
+  const { threads } = (await t.threads({ channel: CHANNEL, label: { kind: "run" }, limit: 20 } as never)) as unknown as {
+    threads: { message: Msg }[];
+  };
+  const runs = await Promise.all(
+    threads.map(async ({ message: m }) => {
+      const { tasks } = (await t.tasks.list({ channel: CHANNEL, label: { run: m.labels.run }, state: "all", limit: 20 } as never)) as unknown as {
+        tasks: { message: Msg }[];
+      };
+      const steps = STEPS.map((step) => {
+        const tm = tasks.find((x) => x.message.labels.step === step)?.message;
+        return { step, id: tm?.id ?? "", state: tm?.task?.state ?? "missing", result: tm?.task?.result ?? null };
+      });
+      return {
+        runId: m.labels.run,
+        rootId: m.id,
+        model: m.labels.model,
+        createdAt: m.createdAt,
+        approved: m.labels.approved === "yes",
+        merged: m.labels.merged === "yes",
+        steps,
+      } satisfies RunSummary;
+    }),
+  );
+  return runs.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function getRun(runId: string) {
+  const runs = await listRuns();
+  const run = runs.find((r) => r.runId === runId);
+  if (!run) return null;
+  const t = team();
+  const [root, ...stepThreads] = await Promise.all([
+    t.thread(run.rootId) as unknown as Promise<{ message: Msg; replies: Msg[] }>,
+    ...run.steps.map((s) => (s.id ? (t.thread(s.id) as unknown as Promise<{ message: Msg; replies: Msg[] }>) : Promise.resolve(null))),
+  ]);
+  return {
+    run,
+    root,
+    threads: run.steps.map((s, i) => ({ ...s, thread: stepThreads[i] })),
+  };
+}
+
+export async function approveRun(runId: string, who: string) {
+  const runs = await listRuns();
+  const run = runs.find((r) => r.runId === runId);
+  if (!run) throw new Error("no such run");
+  const t = team();
+  await t.label(run.rootId, { approved: "yes" } as never);
+  await t.reply(run.rootId, `✅ Approved by ${who} in Routable. The release agent will merge the PR.`);
+}
+
+export function currentStep(r: RunSummary): { step: Step | "done"; state: string } {
+  if (r.merged) return { step: "done", state: "merged" };
+  const failed = r.steps.find((s) => s.state === "failed");
+  if (failed) return { step: failed.step, state: "failed" };
+  const active = r.steps.find((s) => s.state === "claimed" || s.state === "blocked");
+  if (active) return { step: active.step, state: active.state };
+  const next = r.steps.find((s) => s.state !== "completed" && s.state !== "canceled");
+  return next ? { step: next.step, state: next.state } : { step: "done", state: "completed" };
+}

@@ -1,26 +1,31 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-figtree);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.font-display {
+  font-family: var(--font-figtree), system-ui, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+html {
+  color-scheme: dark;
 }
+
+/* Rendered agent posts from the Board. */
+.post p { margin: 0.25rem 0; }
+.post ul { margin: 0.25rem 0; padding-left: 1.1rem; list-style: disc; }
+.post li { margin: 0.1rem 0; }
+.post code { font-family: var(--font-geist-mono); font-size: 0.85em; background: rgb(255 255 255 / 0.07); padding: 0.05rem 0.3rem; border-radius: 0.3rem; }
+.post pre { background: rgb(255 255 255 / 0.04); border: 1px solid rgb(255 255 255 / 0.08); border-radius: 0.6rem; padding: 0.6rem 0.75rem; overflow-x: auto; font-size: 0.8rem; }
+.post pre code { background: none; padding: 0; }
+.post table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; font-size: 0.82rem; }
+.post th { text-align: left; font-weight: 600; color: rgb(255 255 255 / 0.55); border-bottom: 1px solid rgb(255 255 255 / 0.1); padding: 0.35rem 0.5rem; }
+.post td { border-bottom: 1px solid rgb(255 255 255 / 0.06); padding: 0.4rem 0.5rem; font-variant-numeric: tabular-nums; }
+.post a { color: #9ecbff; text-decoration: underline; text-underline-offset: 2px; }
+.post strong { font-weight: 600; color: white; }
+
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.pulse-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
