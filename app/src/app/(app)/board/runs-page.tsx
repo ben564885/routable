@@ -6,6 +6,7 @@ import { ChevronsUpDown, Columns3, List, Loader2, Plus } from "lucide-react";
 import { KIND, LABEL, STEPS, runGroup, useRuns, type Group, type Run } from "../../board-view";
 import { RunsTable, StatusBadge, TABS } from "../runs-table";
 import { PageHeader } from "../topbar";
+import { Launches } from "../launches";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@ui-sdk/react/popover";
@@ -87,6 +88,7 @@ export function RunsPage({ only }: { only?: Group }) {
     <>
       <PageHeader title={only ? "Inbox" : "Runs"} actions={<StartRun />} />
       {only && <p className="-mt-2 mb-4 text-[13px] text-[#616161]">Runs that wait for a person. Approve here, or reply <span className="font-mono text-[12px]">approve</span> in the Slack thread.</p>}
+      <Launches />
       <div className="p-card">
         {!only && (
           <div className="flex items-center justify-between gap-2 px-2 py-1.5">

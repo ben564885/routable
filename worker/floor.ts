@@ -257,6 +257,7 @@ async function approvals() {
 type Ev = { type: string; message?: { id: string; re: string | null; text: string; labels?: Record<string, string>; author?: { name?: string; handle?: string } | null } };
 const ADD = /^\s*(?:add|route|bench(?:mark)?)\s+`?([a-z0-9][\w.-]*\/[\w.-]+)`?\s*$/i;
 const APPROVE = /^\s*(approve|approved|lgtm|ship it|merge it)\b/i;
+const START = /^\s*(start|start run|run it|go|add it)\b/i;
 const REJECT = /^\s*(reject|rejected|don't merge|do not merge)\b/i;
 
 async function command(m: NonNullable<Ev["message"]>) {
@@ -270,10 +271,19 @@ async function command(m: NonNullable<Ev["message"]>) {
     await startRun(add[1], "", who, m.id);
     return;
   }
+  const start = START.test(text);
   const yes = APPROVE.test(text), no = REJECT.test(text);
-  if (!yes && !no) return;
+  if (!yes && !no && !start) return;
   const root = (await team.thread(m.re)) as unknown as { message: { id: string; labels: Record<string, string> } };
   const l = root.message.labels ?? {};
+  if (l.kind === "launch") {
+    if (!start) return;
+    console.log(`[commands] ${who}: start ${l.model}`);
+    const { startRun } = await import("./start.ts");
+    await startRun(l.model, "", who, root.message.id);
+    return;
+  }
+  if (start) return;
   if (l.kind !== "run" || l.merged || l.rejected) return;
   const s = await loadOrRebuildRun(l.run);
   const review = s.tasks.review ? ((await team.thread(s.tasks.review)) as unknown as { message: { task?: { state: string } } }).message.task?.state : undefined;
@@ -309,5 +319,6 @@ async function commands() {
   }
 }
 
-console.log(`factory floor up: ${STEPS.join(", ")} + approvals + commands`);
-await Promise.all([...STEPS.map(loop), approvals(), commands()]);
+console.log(`factory floor up: ${STEPS.join(", ")} + approvals + commands + scout`);
+const { scout } = await import("./scout.ts");
+await Promise.all([...STEPS.map(loop), approvals(), commands(), scout()]);

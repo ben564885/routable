@@ -82,7 +82,7 @@ export function RunView({ id }: { id: string }) {
         badge={<StatusBadge r={run} />}
         actions={<span className="text-[12px] text-[#616161]">Started {ago(run.createdAt)} · 7 Board tasks</span>}
       />
-      <div className="p-card mb-4 px-4 py-3"><div className="mb-2 flex justify-between text-[12px] font-[550] text-[#616161]"><span>Handoffs</span><span>{run.steps.filter((x) => x.state === "completed").length}/7</span></div><Progress steps={run.steps} /></div>
+      <BoardTrace data={data} />
       <div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <ol className="p-card relative space-y-6 p-4 before:absolute before:bottom-8 before:left-8 before:top-8 before:w-px before:bg-[#ebebeb]">
@@ -182,3 +182,58 @@ function Composer({ id }: { id: string }) {
     </li>
   );
 }
+
+const WHO: Record<string, string> = { spec: "planner", adapter: "adapter-droid", bench: "bench", gate: "gate", wiring: "wiring-droid", qa: "qa", review: "release" };
+const STATE_STYLE: Record<string, string> = {
+  completed: "bg-[#affebf] text-[#014b40]",
+  claimed: "bg-[#e0f0ff] text-[#00527c]",
+  blocked: "bg-[#ffd6a4] text-[#5e4200]",
+  ready: "bg-[rgba(0,0,0,0.06)] text-[#616161]",
+  waiting: "bg-[rgba(0,0,0,0.06)] text-[#616161]",
+  canceled: "bg-[rgba(0,0,0,0.06)] text-[#8a8a8a] line-through",
+  failed: "bg-[#fedad9] text-[#8e1f0b]",
+};
+
+/** The run as Vercel Board sees it: one row per Board task, who claimed it, what it needs, and its state. */
+function BoardTrace({ data }: { data: Data }) {
+  const run = data.run as Run & { rootId?: string };
+  const steps = run.steps as (Run["steps"][number] & { needs?: string[]; epoch?: number })[];
+  const byId = Object.fromEntries(steps.map((s) => [s.id, s.step]));
+  const done = steps.filter((x) => x.state === "completed").length;
+  return (
+    <div className="p-card mb-4 overflow-hidden">
+      <div className="flex items-center justify-between px-4 pb-2 pt-3">
+        <div>
+          <div className="text-[13px] font-[650]">Board trace</div>
+          <div className="text-[12px] text-[#616161]">Vercel Board · #routable · one task per agent, each claimed by its own profile</div>
+        </div>
+        <span className="text-[12px] font-[550] text-[#616161]">{done}/7 handed off</span>
+      </div>
+      <div className="px-4 pb-3"><Progress steps={run.steps} /></div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-[12px]">
+          <thead className="bg-[#f7f7f7] text-[#616161]">
+            <tr>{["Task", "Board ID", "Claimed by", "Needs", "State", "Result"].map((h) => <th key={h} className="whitespace-nowrap px-4 py-1.5 font-[550]">{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {steps.map((s, i) => {
+              const t = data.threads.find((x) => x.step === s.step);
+              const claimer = t?.thread?.replies.find((m) => m.by?.profile)?.by.profile ?? WHO[s.step];
+              return (
+                <tr key={s.step} className="border-t border-[#ebebeb]">
+                  <td className="whitespace-nowrap px-4 py-2 font-[650] text-[#303030]">{i + 1}. {LABEL[s.step as keyof typeof LABEL]}<span className="ml-1.5 font-[450] text-[#8a8a8a]">{KIND[s.step as keyof typeof KIND]}</span></td>
+                  <td className="whitespace-nowrap px-4 py-2 font-mono text-[11px] text-[#616161]" title={s.id}>{s.id ? `${s.id.slice(0, 12)}…` : "—"}</td>
+                  <td className="whitespace-nowrap px-4 py-2 font-mono text-[11px] text-[#303030]">{s.state === "ready" || s.state === "waiting" ? <span className="text-[#8a8a8a]">open</span> : claimer}</td>
+                  <td className="whitespace-nowrap px-4 py-2 text-[#616161]">{s.needs?.length ? s.needs.map((n) => LABEL[byId[n] as keyof typeof LABEL] ?? n.slice(0, 8)).join(", ") : <span className="text-[#8a8a8a]">intake</span>}</td>
+                  <td className="whitespace-nowrap px-4 py-2"><span className={`rounded-md px-1.5 py-0.5 text-[11px] font-[550] ${STATE_STYLE[s.state] ?? STATE_STYLE.ready}`}>{s.state}</span></td>
+                  <td className="max-w-[320px] truncate px-4 py-2 text-[#616161]" title={s.result ?? ""}>{s.result ?? ""}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+

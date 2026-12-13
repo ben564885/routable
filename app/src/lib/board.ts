@@ -30,7 +30,7 @@ export type RunSummary = {
   createdAt: string;
   approved: boolean;
   merged: boolean;
-  steps: { step: Step; id: string; state: string; result: string | null }[];
+  steps: { step: Step; id: string; state: string; result: string | null; needs: string[]; epoch: number; createdAt: string | null; blocked: string | null }[];
 };
 
 export function authorName(by: Author): string {
@@ -51,7 +51,8 @@ export async function listRuns(): Promise<RunSummary[]> {
       };
       const steps = STEPS.map((step) => {
         const tm = tasks.find((x) => x.message.labels.step === step)?.message;
-        return { step, id: tm?.id ?? "", state: tm?.task?.state ?? "missing", result: tm?.task?.result ?? null };
+        const task = tm?.task as unknown as { needs?: string[]; epoch?: number; blocked?: unknown } | undefined;
+        return { step, id: tm?.id ?? "", state: tm?.task?.state ?? "missing", result: tm?.task?.result ?? null, needs: task?.needs ?? [], epoch: task?.epoch ?? 0, createdAt: tm?.createdAt ?? null, blocked: task?.blocked ? JSON.stringify(task.blocked).slice(0, 80) : null };
       });
       return {
         runId: m.labels.run,
@@ -135,4 +136,21 @@ export async function createRun(modelId: string, source: string | undefined, req
     prev = task.id;
   }
   return runId;
+}
+
+export type Launch = { id: string; model: string; released: number; text: string; createdAt: string };
+
+/** Launches the scout agent posted that nobody has started yet. */
+export async function listLaunches(): Promise<Launch[]> {
+  const { threads } = (await team().threads({ channel: CHANNEL, label: { kind: "launch" }, limit: 50 } as never)) as unknown as { threads: { message: Msg }[] };
+  return threads
+    .map(({ message: m }) => ({ id: m.id, model: m.labels.model, released: Number(m.labels.released ?? 0), text: m.text, createdAt: m.createdAt }))
+    .sort((a, b) => b.released - a.released);
+}
+
+/** Start a run from a launch: reply `start` in its thread, the same as a person does in Slack. The worker turns the launch post into the run. */
+export async function startLaunch(id: string) {
+  const launches = await listLaunches();
+  if (!launches.some((l) => l.id === id)) throw new Error("That launch is already running or gone.");
+  await team().reply(id, "start");
 }
