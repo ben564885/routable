@@ -1,6 +1,7 @@
 import type { SttAdapter } from "./types.ts";
 import { groqWhisper } from "./providers/groq-whisper.ts";
 import { assemblyaiUniversal2 } from "./providers/assemblyai-universal-2.ts";
+import { elevenlabsScribeV2 } from "./providers/elevenlabs-scribe-v2.ts";
 
 /**
  * Every adapter the router can call, by catalog id.
@@ -9,4 +10,5 @@ import { assemblyaiUniversal2 } from "./providers/assemblyai-universal-2.ts";
 export const adapters: Record<string, SttAdapter> = {
   "groq/whisper-large-v3-turbo": groqWhisper("whisper-large-v3-turbo"),
   "assemblyai/universal-2": assemblyaiUniversal2,
+  "elevenlabs/scribe-v2": elevenlabsScribeV2,
 };
