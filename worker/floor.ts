@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { generateText } from "ai";
 import { gateway } from "@ai-sdk/gateway";
 import {
-  AGENTS, CHANNEL, TASKS, STEPS, ROOT, team, slack, rebaseOnMain, loadRun, loadOrRebuildRun, saveRun, droid, ensureWorktree, commitAndPush, sh, worktree, pct, usd,
+  AGENTS, CHANNEL, TASKS, STEPS, ROOT, team, agent, slack, rebaseOnMain, loadRun, loadOrRebuildRun, saveRun, droid, ensureWorktree, commitAndPush, sh, worktree, pct, usd,
   type RunState, type Step, type Spec, type BenchRow,
 } from "./lib.ts";
 import { inSandbox } from "./sandbox.ts";
@@ -152,13 +152,13 @@ Reply with a 2-line summary.`,
       await say(`**QA ${qa.ok ? "passed" : "failed"}** · sandbox \`${sandboxId}\`\n${lines}`);
       if (qa.ok) return `qa passed on attempt ${attempt}`;
       if (attempt === 3) throw new Error("QA failed 3 times");
-      await team.as(AGENTS.adapter.profile).reply(s.tasks.qa!, `Handing back to the adapter Droid with the failing checks.`);
+      await agent(AGENTS.adapter.profile).reply(s.tasks.qa!, `Handing back to the adapter Droid with the failing checks.`);
       const fix = await droid(
         s,
         `The contract test for ${s.modelId} failed. Failing checks:\n${lines}\nRun \`node --env-file=../../../.env.local router/test/contract.ts ${s.modelId}\` yourself, fix the adapter in router/providers/${s.slug}.ts (or the catalog price only if the spec price ${s.spec!.pricePerMinute}/min is clearly wrong), and rerun until it passes. Reply with one line on the root cause.`,
       );
       const sha = commitAndPush(s, `Fix ${s.modelId} after QA (Factory Droid)`);
-      await team.as(AGENTS.adapter.profile).reply(s.tasks.qa!, `**Fix pushed** · \`${sha}\`\n${tail(fix, 500)}`);
+      await agent(AGENTS.adapter.profile).reply(s.tasks.qa!, `**Fix pushed** · \`${sha}\`\n${tail(fix, 500)}`);
     }
     return "unreachable";
   },
@@ -182,7 +182,7 @@ Reply with a 2-line summary.`,
 };
 
 async function loop(step: Step) {
-  const me = team.as(AGENTS[step].profile);
+  const me = agent(AGENTS[step].profile);
   for (;;) {
     let claim: Claim | null = null;
     try {
@@ -206,7 +206,7 @@ async function loop(step: Step) {
         const result = await handlers[step]({ s, say, announce });
         if (result === "__hold__") await claim.block("Waiting for a person to approve the PR", { kind: "approval" });
         else await claim.complete(result.slice(0, 900));
-        if (result !== "__hold__") await slack(s, `:white_check_mark: *${AGENTS[step].title}* (${AGENTS[step].kind}): ${result.slice(0, 300)}`);
+        if (result !== "__hold__") await slack(s, `:white_check_mark: *${AGENTS[step].title}* (${AGENTS[step].kind}): ${result.slice(0, 300)}`, AGENTS[step].profile);
         console.log(`[${step}] done: ${result}`);
       } finally {
         clearInterval(renew);
@@ -232,9 +232,9 @@ async function approvals() {
         const s = await loadOrRebuildRun(t.message.labels.run);
         if (!s.pr) continue;
         const rebased = await rebaseOnMain(s);
-        await team.as(AGENTS.review.profile).reply(s.tasks.review!, `Rebased \`${s.branch}\` on main before the merge: ${rebased}.`);
+        await agent(AGENTS.review.profile).reply(s.tasks.review!, `Rebased \`${s.branch}\` on main before the merge: ${rebased}.`);
         sh("gh", ["pr", "merge", s.pr, "--squash", "--repo", "ben564885/routable"]);
-        const rel = team.as(AGENTS.review.profile);
+        const rel = agent(AGENTS.review.profile);
         await team.tasks.unblock(s.tasks.review!).catch(() => {});
         const c = await rel.tasks.claim(s.tasks.review!);
         await c.complete(`merged ${s.pr}`);
@@ -277,7 +277,7 @@ async function command(m: NonNullable<Ev["message"]>) {
   if (l.kind !== "run" || l.merged || l.rejected) return;
   const s = await loadOrRebuildRun(l.run);
   const review = s.tasks.review ? ((await team.thread(s.tasks.review)) as unknown as { message: { task?: { state: string } } }).message.task?.state : undefined;
-  const rel = team.as(AGENTS.review.profile);
+  const rel = agent(AGENTS.review.profile);
   if (review !== "blocked" || !s.pr) {
     await rel.reply(s.rootId, `Not ready for a decision yet. The PR opens when bench, gate and QA pass.`);
     return;

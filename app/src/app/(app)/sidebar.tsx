@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, Boxes, ChevronRight, GitPullRequest, Hash, Inbox, LayoutList, MessageSquareText, Workflow } from "lucide-react";
+import { Bot, Boxes, GitPullRequest, Inbox, LayoutList, MessageSquareText, Workflow } from "lucide-react";
 import { runGroup, useRuns } from "../board-view";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +37,6 @@ function Heading({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-7 items-center justify-between pl-2 pr-1 text-[12px] font-[650] text-[#616161]">
       {children}
-      <ChevronRight className="size-3.5 text-[#8a8a8a]" strokeWidth={2.2} />
     </div>
   );
 }
@@ -58,8 +57,7 @@ export function Sidebar() {
       <div className="mt-4">
         <Heading>Channels</Heading>
         <div className="space-y-px">
-          <Item href="/board" icon={Hash} label="routable" />
-          <Item href="https://app.slack.com/client/T0CS6CUCHHQ/C0CS6D72N1G" icon={MessageSquareText} label="Slack" muted="synced" external />
+          <Item href="https://app.slack.com/client/T0CS6CUCHHQ/C0CS6D72N1G" icon={MessageSquareText} label="#routable in Slack" muted="synced" external />
         </div>
       </div>
 
@@ -67,7 +65,7 @@ export function Sidebar() {
         <Heading>Agents</Heading>
         <div className="space-y-px">
           {AGENT_LIST.map(([name, dot]) => (
-            <Link key={name} href="/agents" className="flex h-7 items-center gap-2 rounded-lg pl-2 text-[13px] font-[450] text-[#303030] transition-colors hover:bg-[#f1f1f1]">
+            <Link key={name} href={`/agents#${name}`} className="flex h-7 items-center gap-2 rounded-lg pl-2 text-[13px] font-[450] text-[#303030] transition-colors hover:bg-[#f1f1f1]">
               <span className="grid size-5 place-items-center"><span className={cn("size-2 rounded-full", dot)} /></span>
               {name}
             </Link>

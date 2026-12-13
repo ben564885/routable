@@ -20,6 +20,9 @@ export const team = board({ team: "ben564885s-projects" } as Parameters<typeof b
 export const STEPS = ["spec", "adapter", "bench", "gate", "wiring", "qa", "review"] as const;
 export type Step = (typeof STEPS)[number];
 
+/** An agent's Board profile, with its own avatar (Slack shows it through the Board mirror). */
+export const agent = (name: string) => team.as({ name, avatar: `https://routable.vercel.app/avatars/${name}.png` } as never);
+
 /** Who does each step: the Board profile it acts as, and what kind of worker it is. */
 export const AGENTS: Record<Step, { profile: string; title: string; kind: string }> = {
   spec: { profile: "planner", title: "Read the docs, write the spec", kind: "AI SDK · AI Gateway" },
@@ -160,10 +163,10 @@ export const usd = (x: number) => `$${x.toFixed(4)}`;
  * Progress for people: a reply in the run's thread on #routable.
  * Vercel Board mirrors #routable to Slack both ways, so this shows in Slack too.
  */
-export async function slack(s: RunState, text: string): Promise<void> {
+export async function slack(s: RunState, text: string, who = "routable"): Promise<void> {
   try {
     const md = text.replace(/:white_check_mark:/g, "✅").replace(/(^|\s)\*([^*\n]+)\*/g, "$1**$2**");
-    await team.reply(s.rootId, md);
+    await agent(who).reply(s.rootId, md);
   } catch (e) {
     console.error("[thread]", (e as Error).message);
   }

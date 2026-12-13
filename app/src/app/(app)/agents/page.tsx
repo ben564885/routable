@@ -26,7 +26,7 @@ export default function Page() {
             <span>#</span><span>Agent</span><span>Runs on</span><span>What it does</span>
           </div>
           {AGENTS.map(([name, step, kind, text, dot], i) => (
-            <div key={name} className="grid grid-cols-[40px_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,2.4fr)] items-start gap-4 border-b border-[#ebebeb] px-3 py-2.5 text-[13px] last:border-0">
+            <div key={name} id={name} className="scroll-mt-20 target:bg-[#fff8db] grid grid-cols-[40px_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,2.4fr)] items-start gap-4 border-b border-[#ebebeb] px-3 py-2.5 text-[13px] last:border-0">
               <span className="text-[12px] tabular-nums text-[#8a8a8a]">{String(i + 1).padStart(2, "0")}</span>
               <span>
                 <span className="flex items-center gap-2.5 font-[650]"><span className={`size-2 rounded-full ${dot}`} />{name}</span>
