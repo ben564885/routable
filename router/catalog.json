@@ -82,5 +82,24 @@
       "date": "2026-12-14"
     },
     "addedAt": "2026-12-14"
+  },
+  {
+    "id": "google/gemini-3.5-transcribe",
+    "vendor": "google",
+    "name": "Gemini 3.5 Transcribe",
+    "access": "ai-gateway",
+    "pricePerMinute": 0.00624,
+    "languages": [
+      "en",
+      "multilingual"
+    ],
+    "status": "routed",
+    "bench": {
+      "wer": 0.029,
+      "latencyP50Ms": 1322,
+      "clips": 20,
+      "date": "2026-12-13"
+    },
+    "addedAt": "2026-12-13"
   }
 ]
