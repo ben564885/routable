@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { generateText } from "ai";
 import { gateway } from "@ai-sdk/gateway";
 import {
-  AGENTS, CHANNEL, STEPS, ROOT, team, slack, loadRun, loadOrRebuildRun, saveRun, droid, ensureWorktree, commitAndPush, sh, worktree, pct, usd,
+  AGENTS, CHANNEL, STEPS, ROOT, team, slack, rebaseOnMain, loadRun, loadOrRebuildRun, saveRun, droid, ensureWorktree, commitAndPush, sh, worktree, pct, usd,
   type RunState, type Step, type Spec, type BenchRow,
 } from "./lib.ts";
 import { inSandbox } from "./sandbox.ts";
@@ -223,6 +223,8 @@ async function approvals() {
         if (t.message.labels.merged) continue;
         const s = await loadOrRebuildRun(t.message.labels.run);
         if (!s.pr) continue;
+        const rebased = await rebaseOnMain(s);
+        await team.as(AGENTS.review.profile).reply(s.tasks.review!, `Rebased \`${s.branch}\` on main before the merge: ${rebased}.`);
         sh("gh", ["pr", "merge", s.pr, "--squash", "--repo", "ben564885/routable"]);
         const rel = team.as(AGENTS.review.profile);
         await team.tasks.unblock(s.tasks.review!).catch(() => {});

@@ -26,7 +26,8 @@ export async function inSandbox(
     teamId: project.orgId,
     projectId: project.projectId,
   } as Parameters<typeof Sandbox.create>[0]);
-  log(`sandbox ${(sandbox as unknown as { name?: string }).name ?? sandbox.sandboxId} started on ${revision}`);
+  const sandboxId = (sandbox as unknown as { name?: string }).name ?? sandbox.sandboxId;
+  log(`sandbox ${sandboxId} started on ${revision}`);
   try {
     const cwd = "/vercel/routable"; // the git source is cloned into a folder named after the repo
     const install = await sandbox.runCommand({ cmd: "npm", args: ["install", "--no-audit", "--no-fund", "--omit=dev"], cwd });
@@ -38,7 +39,7 @@ export async function inSandbox(
       results.push(out);
       log(`${s.cmd} ${s.args.join(" ")} → exit ${out.exitCode}`);
     }
-    return { sandboxId: sandbox.sandboxId, results };
+    return { sandboxId, results };
   } finally {
     await sandbox.stop().catch(() => {});
   }

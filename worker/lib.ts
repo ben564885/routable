@@ -167,3 +167,25 @@ export async function slack(s: RunState, text: string): Promise<void> {
     console.error("[slack]", (e as Error).message);
   }
 }
+
+/** Before a merge: rebase the run's branch on the latest main. On a conflict, a Droid resolves it (keep both models). */
+export async function rebaseOnMain(s: RunState): Promise<string> {
+  const wt = worktree(s);
+  sh("git", ["fetch", "-q", "origin", "main"], wt);
+  try {
+    sh("git", ["-c", "user.name=Routable", "-c", "user.email=routable@users.noreply.github.com", "rebase", "origin/main"], wt);
+    sh("git", ["push", "-q", "--force", "origin", `HEAD:${s.branch}`], wt);
+    return "rebased cleanly";
+  } catch {
+    const conflicted = sh("git", ["diff", "--name-only", "--diff-filter=U"], wt).trim();
+    await droid(
+      s,
+      `A git rebase of this branch onto origin/main stopped with conflicts in: ${conflicted}.
+Another model was routed on main while this branch was open. Resolve every conflict by KEEPING BOTH sides: both catalog entries in router/catalog.json (valid JSON), both imports and both keys in router/registry.ts, both lines in CHANGELOG.md.
+Then run: git add -A && GIT_EDITOR=true git -c user.name=Routable -c user.email=routable@users.noreply.github.com rebase --continue
+Repeat until the rebase is done. Check that router/catalog.json parses with node -e "JSON.parse(require('fs').readFileSync('router/catalog.json','utf8'))". Reply with one line.`,
+    );
+    sh("git", ["push", "-q", "--force", "origin", `HEAD:${s.branch}`], wt);
+    return `a Droid resolved conflicts in ${conflicted.replace(/\n/g, ", ")}`;
+  }
+}
