@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AppWindow, BoardView } from "./board-view";
 import { Hero } from "./hero";
+import { Logo } from "./header";
 
 /* The seven Board tasks of one run, in order. */
 const STEPS = [
@@ -97,7 +98,7 @@ export default function Home() {
       </section>
 
       <footer className="flex flex-wrap items-center justify-between gap-3 px-8 py-8 font-mono text-[12px] text-[#16132e]/35">
-        <span>Routable · Vercel Board · Factory Droids · Vercel Sandbox · AI Gateway</span>
+        <span className="flex items-center gap-2.5"><Logo size={20} />Routable · Vercel Board · Factory Droids · Vercel Sandbox · AI Gateway</span>
         <span>Voxline is fictional · audio: LibriSpeech (CC BY 4.0)</span>
       </footer>
     </main>

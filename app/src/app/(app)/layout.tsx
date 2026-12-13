@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { Sidebar } from "./sidebar";
+import { Logo } from "../header";
 
 /** The app, laid out like the Shopify admin (Polaris): dark top bar, grey navigation, light page. */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -9,7 +10,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="polaris min-h-dvh bg-[#1a1a1a]">
       <header className="sticky top-0 z-30 grid h-14 grid-cols-[240px_1fr_240px] items-center bg-[#1a1a1a] px-3">
         <Link href="/" className="flex items-center gap-2 px-2">
-          <span className="grid size-7 place-items-center rounded-lg bg-white text-[13px] font-bold text-[#1a1a1a]">R</span>
+          <Logo size={28} />
           <span className="text-[14px] font-[650] text-white">Routable</span>
         </Link>
         <label className="mx-auto flex h-9 w-full max-w-[600px] items-center gap-2 rounded-[10px] border border-[#4a4a4a] bg-[#303030] px-3 text-[#b5b5b5] transition hover:border-[#616161]">

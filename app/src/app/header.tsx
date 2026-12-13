@@ -34,14 +34,8 @@ export function Header() {
   );
 }
 
-export function Logo({ dark = false }: { dark?: boolean }) {
-  return (
-    <span className={`grid h-7 w-7 place-items-center rounded-[9px] ${dark ? "bg-[#16132e]" : "bg-white"}`}>
-      <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden>
-        <path d="M2 12 C5 12 6 4 9 4 L14 4" fill="none" stroke={dark ? "white" : "#16132e"} strokeWidth="2" strokeLinecap="round" />
-        <circle cx="13" cy="12" r="1.8" fill="#5b5fe0" />
-        <path d="M9 4 C11 4 11 12 13 12" fill="none" stroke="#5b5fe0" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    </span>
-  );
+/** The Routable mark: one input, three routes, the chosen one in green. Source: public/logo.svg. */
+export function Logo({ size = 28 }: { size?: number; dark?: boolean }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/logo.svg" alt="Routable" width={size} height={size} className="shrink-0 rounded-[8px] ring-1 ring-white/15" />;
 }

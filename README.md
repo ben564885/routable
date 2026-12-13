@@ -1,3 +1,5 @@
+<img src="app/public/logo.svg" alt="Routable" width="64" height="64" />
+
 # Routable
 
 **Benchmark and deploy new speech models as soon as they release.**
