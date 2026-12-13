@@ -16,8 +16,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${figtree.variable} ${geist.variable} ${geistMono.variable}`}>
       <body className="min-h-dvh bg-[#08080a] font-sans text-white antialiased">
-        <header className="fixed inset-x-0 top-0 z-30">
-          <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+        <header className="absolute inset-x-0 top-3 z-30 px-3">
+          <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
             <Link href="/" className="font-display flex items-center gap-2 text-lg font-bold tracking-[-0.03em]">
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-white text-[13px] font-extrabold text-black">R</span>
               Routable
