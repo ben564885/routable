@@ -12,6 +12,14 @@ import {
 } from "./lib.ts";
 import { inSandbox } from "./sandbox.ts";
 
+/** The end of a Droid's reply, cut at a line start so no word is split. */
+const tail = (text: string, n: number) => {
+  if (text.length <= n) return text;
+  const cut = text.slice(-n);
+  const nl = cut.indexOf("\n");
+  return nl >= 0 ? cut.slice(nl + 1) : cut;
+};
+
 type Claim = Awaited<ReturnType<typeof team.tasks.claim>> & { task: { id: string; labels: Record<string, string> } };
 type Ctx = { s: RunState; say: (text: string) => Promise<unknown>; announce: (text: string) => Promise<unknown> };
 
@@ -64,7 +72,7 @@ Reply with a 3-line summary of what you wrote.`,
     );
     const sha = commitAndPush(s, `Add ${s.modelId} adapter (written by Factory Droid)`);
     const diff = sh("git", ["diff", "--stat", "origin/main...HEAD"], worktree(s));
-    await say(`**Adapter written** · commit \`${sha}\`\n\`\`\`\n${diff}\n\`\`\`\n${out.slice(-800)}`);
+    await say(`**Adapter written** · commit \`${sha}\`\n\`\`\`\n${diff}\n\`\`\`\n${tail(out, 800)}`);
     return `adapter at ${sha}`;
   },
 
@@ -125,7 +133,7 @@ Reply with a 3-line summary of what you wrote.`,
 Reply with a 2-line summary.`,
     );
     const sha = commitAndPush(s, `Route ${s.modelId}: catalog, price, changelog (written by Factory Droid)`);
-    await say(`**Wired** · commit \`${sha}\`\n${out.slice(-600)}`);
+    await say(`**Wired** · commit \`${sha}\`\n${tail(out, 600)}`);
     return `wired at ${sha}`;
   },
 
@@ -150,7 +158,7 @@ Reply with a 2-line summary.`,
         `The contract test for ${s.modelId} failed. Failing checks:\n${lines}\nRun \`node --env-file=../../../.env.local router/test/contract.ts ${s.modelId}\` yourself, fix the adapter in router/providers/${s.slug}.ts (or the catalog price only if the spec price ${s.spec!.pricePerMinute}/min is clearly wrong), and rerun until it passes. Reply with one line on the root cause.`,
       );
       const sha = commitAndPush(s, `Fix ${s.modelId} after QA (Factory Droid)`);
-      await team.as(AGENTS.adapter.profile).reply(s.tasks.qa!, `**Fix pushed** · \`${sha}\`\n${fix.slice(-500)}`);
+      await team.as(AGENTS.adapter.profile).reply(s.tasks.qa!, `**Fix pushed** · \`${sha}\`\n${tail(fix, 500)}`);
     }
     return "unreachable";
   },

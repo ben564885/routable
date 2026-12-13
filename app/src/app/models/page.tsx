@@ -17,7 +17,8 @@ export const metadata = { title: "Routed models · Routable" };
 export default function Models() {
   const rows = (catalog as Entry[]).filter((e) => e.status !== "retired").sort((a, b) => b.addedAt.localeCompare(a.addedAt));
   const cheapest = Math.min(...rows.map((r) => r.pricePerMinute));
-  const best = Math.min(...rows.filter((r) => r.bench).map((r) => r.bench!.wer));
+  const wers = rows.filter((r) => r.bench).map((r) => r.bench!.wer);
+  const best = wers.length ? `${(Math.min(...wers) * 100).toFixed(2)}%` : "–";
   return (
     <main className="mx-auto max-w-6xl px-5 pb-24 pt-12">
       <h1 className="font-display text-4xl font-bold tracking-[-0.045em]">Routed models</h1>
@@ -26,7 +27,7 @@ export default function Models() {
       </p>
 
       <div className="mt-8 grid grid-cols-3 gap-3">
-        {[["Models routed", String(rows.length)], ["Lowest price", `$${cheapest.toFixed(5)}/min`], ["Best WER", `${(best * 100).toFixed(2)}%`]].map(([k, v]) => (
+        {[["Models routed", String(rows.length)], ["Lowest price", `$${cheapest.toFixed(5)}/min`], ["Best WER", best]].map(([k, v]) => (
           <div key={k} className="rounded-2xl border border-black/[0.07] bg-[#f6f6fb] px-5 py-4">
             <div className="text-[13px] text-[#16132e]/55">{k}</div>
             <div className="font-display mt-1 text-2xl font-bold tracking-[-0.03em] tabular-nums">{v}</div>

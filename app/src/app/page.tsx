@@ -27,11 +27,11 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 function Card({ className = "", title, body, children }: { className?: string; title: string; body: string; children: React.ReactNode }) {
   return (
     <div className={`flex flex-col overflow-hidden rounded-3xl border border-black/[0.07] bg-[#f6f6fb] ${className}`}>
-      <div className="flex-1 p-5 pb-0">{children}</div>
-      <div className="p-6 pt-5">
-        <h3 className="font-display text-xl font-bold tracking-[-0.03em]">{title}</h3>
-        <p className="mt-1.5 text-[15px] leading-relaxed text-[#2a2748]/75">{body}</p>
+      <div className="p-7 pb-0">
+        <h3 className="font-display text-[1.35rem] font-bold tracking-[-0.03em]">{title}</h3>
+        <p className="mt-1.5 max-w-xl font-sans text-[15px] leading-relaxed text-[#2a2748]/70">{body}</p>
       </div>
+      <div className="mt-auto px-5 pb-5 pt-6">{children}</div>
     </div>
   );
 }
