@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { generateText } from "ai";
 import { gateway } from "@ai-sdk/gateway";
 import {
-  AGENTS, CHANNEL, STEPS, ROOT, team, loadRun, loadOrRebuildRun, saveRun, droid, ensureWorktree, commitAndPush, sh, worktree, pct, usd,
+  AGENTS, CHANNEL, STEPS, ROOT, team, slack, loadRun, loadOrRebuildRun, saveRun, droid, ensureWorktree, commitAndPush, sh, worktree, pct, usd,
   type RunState, type Step, type Spec, type BenchRow,
 } from "./lib.ts";
 import { inSandbox } from "./sandbox.ts";
@@ -191,13 +191,14 @@ async function loop(step: Step) {
       if (!claim) continue;
       const s = await loadOrRebuildRun(claim.task.labels.run);
       const say = (text: string) => me.reply(claim!.task.id, text);
-      const announce = (text: string) => me.reply(s.rootId, text);
+      const announce = async (text: string) => { await me.reply(s.rootId, text); await slack(s, text); };
       console.log(`[${step}] claimed #${claim.task.id} (${s.modelId})`);
       const renew = setInterval(() => claim!.renew(900).catch(() => {}), 240_000);
       try {
         const result = await handlers[step]({ s, say, announce });
         if (result === "__hold__") await claim.block("Waiting for a person to approve the PR", { kind: "approval" });
         else await claim.complete(result.slice(0, 900));
+        if (result !== "__hold__") await slack(s, `:white_check_mark: *${AGENTS[step].title}* (${AGENTS[step].kind}): ${result.slice(0, 300)}`);
         console.log(`[${step}] done: ${result}`);
       } finally {
         clearInterval(renew);
@@ -229,6 +230,7 @@ async function approvals() {
         await c.complete(`merged ${s.pr}`);
         await team.label(s.rootId, { merged: "yes" } as never);
         await rel.reply(s.rootId, `🟢 Merged ${s.pr}. \`${s.modelId}\` is routable. Vercel is redeploying the Models page.`);
+        await slack(s, `:large_green_circle: Approved and merged ${s.pr}. \`${s.modelId}\` is routable. Models page: https://routable.vercel.app/models`);
         console.log(`[approvals] merged ${s.pr}`);
       }
     } catch (e) {

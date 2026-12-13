@@ -40,6 +40,7 @@ export type RunState = {
   bench?: BenchRow[];
   qa?: { ok: boolean; checks: { name: string; ok: boolean; detail: string }[] };
   pr?: string;
+  slackTs?: string;
 };
 
 export type Spec = {
@@ -150,3 +151,19 @@ export function commitAndPush(s: RunState, message: string): string {
 
 export const pct = (x: number) => `${(x * 100).toFixed(2)}%`;
 export const usd = (x: number) => `$${x.toFixed(4)}`;
+
+/** Mirror a run into Slack #routable: one thread per run. Does nothing without SLACK_BOT_TOKEN. */
+export async function slack(s: RunState, text: string): Promise<void> {
+  if (!process.env.SLACK_BOT_TOKEN) return;
+  try {
+    const { say } = await import("../slack/seed.ts");
+    if (!s.slackTs) {
+      const root = await say("routable", "routable", `:new: *New model: \`${s.modelId}\`*. Agents are on it. Live: https://routable.vercel.app/runs/${s.runId}`);
+      s.slackTs = root.ts;
+      saveRun(s);
+    }
+    await say("routable", "routable", text, s.slackTs);
+  } catch (e) {
+    console.error("[slack]", (e as Error).message);
+  }
+}
