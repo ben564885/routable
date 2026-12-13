@@ -112,19 +112,23 @@ export async function say(channel: string, who: Who | "routable", text: string, 
   return (await api("chat.postMessage", { channel: id, text, thread_ts, unfurl_links: false, ...as })) as unknown as { ts: string };
 }
 
-/** Delete what this bot posted before, so a re-seed does not repeat itself. Leaves #routable alone. */
-async function clear(id: string) {
-  const h = (await api("conversations.history", { channel: id, limit: 200 })) as unknown as { messages: { ts: string; bot_id?: string; subtype?: string }[] };
-  const me = (await api("auth.test", {})) as unknown as { bot_id: string };
-  for (const m of h.messages) if (m.bot_id === me.bot_id && m.subtype === "bot_message") await api("chat.delete", { channel: id, ts: m.ts }).catch(() => {});
+/** Start a channel fresh: rename the old one, archive it (it can be restored), and make a new one with the same name. */
+async function fresh(name: string): Promise<string> {
+  const old = await channelId(name);
+  await api("conversations.rename", { channel: old, name: `${name}-old-${Date.now() % 10000}` });
+  await api("conversations.archive", { channel: old }).catch(() => {});
+  const made = (await api("conversations.create", { name })) as unknown as { channel: { id: string } };
+  return made.channel.id;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   for (const [name, c] of Object.entries(CHANNELS)) {
-    const id = await channelId(name);
+    const reset = process.argv.includes("--reset") && !["routable", "all-voxline"].includes(name);
+    const id = reset ? await fresh(name) : await channelId(name);
     await api("conversations.join", { channel: id }).catch(() => {});
     await api("conversations.setPurpose", { channel: id, purpose: c.purpose }).catch(() => {});
-    if (process.argv.includes("--reset") && name !== "routable") await clear(id);
+    if (reset) await api("conversations.invite", { channel: id, users: process.env.SLACK_DEMO_USER ?? "" }).catch(() => {});
+    if (process.argv.includes("--reset") && !reset) continue;
     for (const [who, text, replies, reactions] of c.msgs) {
       const root = await say(name, who, text);
       for (const r of reactions ?? []) await api("reactions.add", { channel: id, timestamp: root.ts, name: r }).catch(() => {});
