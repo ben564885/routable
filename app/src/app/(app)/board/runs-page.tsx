@@ -2,12 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Columns3, List, Loader2, Plus } from "lucide-react";
+import { ChevronsUpDown, Columns3, List, Loader2, Plus } from "lucide-react";
 import { KIND, LABEL, STEPS, runGroup, useRuns, type Group, type Run } from "../../board-view";
 import { RunsTable, StatusBadge, TABS } from "../runs-table";
 import { PageHeader } from "../topbar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@ui-sdk/react/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ui-sdk/react/select";
+import { Tabs, TabsList, TabsTab } from "@ui-sdk/react/tabs";
+import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 
 const CANDIDATES = ["elevenlabs/scribe-v2", "google/gemini-3.5-transcribe", "fish-audio/transcribe-2-pro", "fish-audio/transcribe-1", "assemblyai/stt-3.7"];
 
@@ -24,20 +28,26 @@ function StartRun() {
     if (r.ok) setTimeout(() => { setOpen(false); setNote(null); }, 2500);
   }
   return (
-    <div className="relative">
-      <Button onClick={() => setOpen(!open)}><Plus />New run</Button>
-      {open && (
-        <div className="p-card absolute right-0 top-9 z-20 w-80 p-4 shadow-[0_0_0_1px_rgba(0,0,0,0.07),0_8px_24px_-6px_rgba(26,26,26,0.25)]">
-          <div className="text-[13px] font-[650]">Add a new speech model</div>
-          <p className="mt-1 text-[13px] text-[#616161]">Posts a run to #routable. In Slack, write <span className="font-mono text-[12px]">add &lt;model&gt;</span>.</p>
-          <select value={model} onChange={(e) => setModel(e.target.value)} className="mt-3 h-8 w-full rounded-lg border border-[#8a8a8a] bg-[#fdfdfd] px-2 text-[13px] outline-none focus:border-[#303030]">
-            {CANDIDATES.map((m) => <option key={m}>{m}</option>)}
-          </select>
-          <Button className="mt-3 w-full" onClick={start} disabled={busy}>{busy && <Loader2 className="animate-spin" />}Start run</Button>
-          {note && <p className="mt-2 text-[12px] text-[#616161]">{note}</p>}
-        </div>
-      )}
-    </div>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger className="p-btn p-btn-primary"><Plus className="size-4" />New run</PopoverTrigger>
+      <PopoverContent sideOffset={6} align="end" className="p-card z-30 w-80 p-4 shadow-[0_0_0_1px_rgba(0,0,0,0.07),0_8px_24px_-6px_rgba(26,26,26,0.25)] outline-none transition data-[starting-style]:opacity-0 data-[ending-style]:opacity-0">
+        <PopoverTitle className="text-[13px] font-[650]">Add a new speech model</PopoverTitle>
+        <PopoverDescription className="mt-1 text-[13px] text-[#616161]">Posts a run to #routable. In Slack, write <span className="font-mono text-[12px]">add &lt;model&gt;</span>.</PopoverDescription>
+        <Select value={model} onValueChange={(v) => v && setModel(v as string)}>
+          <SelectTrigger aria-label="Model" className="mt-3 flex h-8 w-full items-center justify-between rounded-lg border border-[#8a8a8a] bg-[#fdfdfd] px-2.5 text-left text-[13px] outline-none data-[open]:border-[#303030]">
+            <SelectValue />
+            <ChevronsUpDown className="size-3.5 text-[#616161]" />
+          </SelectTrigger>
+          <SelectContent className="p-card z-40 w-[var(--anchor-width)] p-1 shadow-[0_0_0_1px_rgba(0,0,0,0.07),0_8px_24px_-6px_rgba(26,26,26,0.25)] outline-none">
+            {CANDIDATES.map((m) => (
+              <SelectItem key={m} value={m} className="flex h-8 cursor-pointer items-center rounded-md px-2 text-[13px] outline-none data-[highlighted]:bg-[#f1f1f1] data-[selected]:font-[650]">{m}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button className="mt-3 w-full" onClick={start} disabled={busy}>{busy && <Loader2 className="animate-spin" />}Start run</Button>
+        {note && <p className="mt-2 text-[12px] text-[#616161]">{note}</p>}
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -80,20 +90,23 @@ export function RunsPage({ only }: { only?: Group }) {
       <div className="p-card">
         {!only && (
           <div className="flex items-center justify-between gap-2 px-2 py-1.5">
-            <div className="flex items-center gap-0.5 overflow-x-auto">
-              {TABS.map((t) => (
-                <button key={t.id} onClick={() => setTab(t.id)} className={cn("flex h-7 items-center gap-1.5 rounded-lg px-3 text-[13px] transition-colors", tab === t.id ? "bg-[rgba(0,0,0,0.08)] font-[650] text-[#303030]" : "font-[450] text-[#616161] hover:bg-[rgba(0,0,0,0.05)]")}>
-                  {t.label}{t.id !== "all" && count(t.id) > 0 && <span className="text-[12px] text-[#8a8a8a]">{count(t.id)}</span>}
-                </button>
-              ))}
-            </div>
-            <div className="flex rounded-lg p-0.5 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)]">
+            <Tabs value={tab} onValueChange={(v) => v && setTab(v as "all" | Group)}>
+              <TabsList aria-label="Filter runs" className="flex items-center gap-0.5 overflow-x-auto">
+                {TABS.map((t) => (
+                  <TabsTab key={t.id} value={t.id} className="flex h-7 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-[13px] font-[450] text-[#616161] outline-none transition-colors hover:bg-[rgba(0,0,0,0.05)] focus-visible:ring-2 focus-visible:ring-[#005bd3] data-[selected]:bg-[rgba(0,0,0,0.08)] data-[selected]:font-[650] data-[selected]:text-[#303030]">
+                    {t.label}{t.id !== "all" && count(t.id) > 0 && <span className="text-[12px] text-[#8a8a8a]">{count(t.id)}</span>}
+                  </TabsTab>
+                ))}
+              </TabsList>
+            </Tabs>
+            <SegmentedControl aria-label="View" value={view} onValueChange={(v) => v && setView(v as "list" | "pipeline")} className="relative flex rounded-lg p-0.5 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)]">
+              <SegmentedControlIndicator className="absolute left-[var(--segmented-control-indicator-left)] top-[var(--segmented-control-indicator-top)] h-[var(--segmented-control-indicator-height)] w-[var(--segmented-control-indicator-width)] rounded-md bg-[rgba(0,0,0,0.08)] transition-all duration-200" />
               {([["list", List], ["pipeline", Columns3]] as const).map(([v, Icon]) => (
-                <button key={v} onClick={() => setView(v)} aria-label={v} className={cn("grid size-6 place-items-center rounded-md transition", view === v ? "bg-[rgba(0,0,0,0.08)] text-[#303030]" : "text-[#8a8a8a] hover:text-[#303030]")}>
+                <SegmentedControlItem key={v} value={v} aria-label={v === "list" ? "List" : "Pipeline"} className="relative grid size-6 cursor-pointer place-items-center rounded-md text-[#8a8a8a] outline-none transition hover:text-[#303030] focus-visible:ring-2 focus-visible:ring-[#005bd3] data-[checked]:text-[#303030]">
                   <Icon className="size-4" strokeWidth={2} />
-                </button>
+                </SegmentedControlItem>
               ))}
-            </div>
+            </SegmentedControl>
           </div>
         )}
         {!shown ? (

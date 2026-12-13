@@ -50,7 +50,7 @@ export default function Models() {
           </thead>
           <tbody className="tabular-nums">
             {rows.map((e) => (
-              <tr key={e.id} className="border-t border-[#ebebeb] first:border-0">
+              <tr key={e.id} id={e.id} className="scroll-mt-20 target:bg-[#fff8db] border-t border-[#ebebeb] first:border-0">
                 <td className="px-3 py-2.5">
                   <div className="font-[650]">{e.name}</div>
                   <div className="text-[12px] text-[#616161]">{e.id}</div>
