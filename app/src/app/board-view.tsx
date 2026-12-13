@@ -170,3 +170,34 @@ export function AppWindow({ children, title }: { children: React.ReactNode; titl
     </div>
   );
 }
+
+/** Which group a run is in, for the sidebar counts and the list view. */
+export type Group = "approval" | "running" | "routed" | "stopped";
+export function runGroup(r: Run): Group {
+  if (r.merged) return "routed";
+  if (r.steps.some((s) => s.state === "failed" || s.state === "canceled")) return "stopped";
+  if (r.steps.find((s) => s.step === "gate")?.result === "fail") return "stopped";
+  if (r.steps.find((s) => s.step === "review")?.state === "blocked") return "approval";
+  return "running";
+}
+export const GROUP_LABEL: Record<Group, string> = { approval: "Needs approval", running: "Running", routed: "Routed", stopped: "Stopped" };
+
+/** A small status circle, in the style of a task list. */
+export function StatusIcon({ group, className = "" }: { group: Group; className?: string }) {
+  const c = `size-[18px] shrink-0 ${className}`;
+  if (group === "routed")
+    return (
+      <svg viewBox="0 0 18 18" className={c}><circle cx="9" cy="9" r="8" className="fill-emerald-500" /><path d="M5.5 9.2l2.3 2.2 4.7-4.8" stroke="white" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    );
+  if (group === "approval")
+    return (
+      <svg viewBox="0 0 18 18" className={c}><circle cx="9" cy="9" r="7.25" fill="none" strokeWidth="1.5" className="stroke-amber-500" /><path d="M9 9V5.2A3.8 3.8 0 0 1 12.8 9Z" className="fill-amber-500" /><circle cx="9" cy="9" r="3.8" fill="none" className="stroke-amber-500" strokeWidth="0" /></svg>
+    );
+  if (group === "running")
+    return (
+      <svg viewBox="0 0 18 18" className={c}><circle cx="9" cy="9" r="7.25" fill="none" strokeWidth="1.5" className="stroke-[#5b5fe0]" /><path d="M9 4.2a4.8 4.8 0 0 1 0 9.6Z" className="fill-[#5b5fe0]" /></svg>
+    );
+  return (
+    <svg viewBox="0 0 18 18" className={c}><circle cx="9" cy="9" r="7.25" fill="none" strokeWidth="1.5" strokeDasharray="2.6 2.4" className="stroke-black/35" /></svg>
+  );
+}

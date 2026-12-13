@@ -1,4 +1,6 @@
-import catalog from "../../../../router/catalog.json";
+import { Boxes } from "lucide-react";
+import catalog from "../../../../../router/catalog.json";
+import { TopBar } from "../topbar";
 
 type Entry = {
   id: string;
@@ -20,15 +22,18 @@ export default function Models() {
   const wers = rows.filter((r) => r.bench).map((r) => r.bench!.wer);
   const best = wers.length ? `${(Math.min(...wers) * 100).toFixed(2)}%` : "–";
   return (
-    <main className="mx-auto max-w-6xl px-5 pb-24 pt-12">
-      <h1 className="font-display text-4xl font-bold tracking-[-0.045em]">Routed models</h1>
-      <p className="mt-2 max-w-2xl text-[15px] text-[#2a2748]/70">
-        Every speech-to-text model the Voxline router sends traffic to. This page reads <code className="rounded bg-black/[0.04] px-1.5 py-0.5 font-mono text-[13px]">router/catalog.json</code> on main, so an approved run shows up here after Vercel redeploys.
+    <>
+      <TopBar icon={Boxes} crumbs={["routable", "Models"]} />
+      <div className="border-b border-black/[0.06] px-6 py-3.5">
+        <h1 className="font-display text-[22px] font-bold tracking-[-0.03em]">Routed models</h1>
+      </div>
+      <div className="px-6 pb-12 pt-6">
+      <p className="max-w-2xl text-[14.5px] leading-relaxed text-[#16132e]/60">
+        Every speech-to-text model the Voxline router sends traffic to. This page reads <code className="rounded bg-black/[0.04] px-1.5 py-0.5 font-mono text-[13px]">router/catalog.json</code> on main, so an approved run shows here after Vercel redeploys.
       </p>
-
-      <div className="mt-8 grid grid-cols-3 gap-3">
+      <div className="mt-6 grid grid-cols-3 gap-3">
         {[["Models routed", String(rows.length)], ["Lowest price", `$${cheapest.toFixed(5)}/min`], ["Best WER", best]].map(([k, v]) => (
-          <div key={k} className="rounded-2xl border border-black/[0.07] bg-[#f6f6fb] px-5 py-4">
+          <div key={k} className="rounded-2xl border border-black/[0.06] bg-[#f7f7f9] px-5 py-4">
             <div className="text-[13px] text-[#16132e]/55">{k}</div>
             <div className="font-display mt-1 text-2xl font-bold tracking-[-0.03em] tabular-nums">{v}</div>
           </div>
@@ -37,14 +42,14 @@ export default function Models() {
 
       <div className="mt-6 overflow-x-auto rounded-2xl border border-black/[0.07] bg-white shadow-[0_1px_2px_rgba(22,19,46,0.04)]">
         <table className="w-full min-w-[720px] text-sm">
-          <thead className="border-b border-black/[0.06] bg-[#fafafd] text-left text-[11px] font-semibold uppercase tracking-[0.1em] text-[#16132e]/45">
+          <thead className="bg-[#f7f7f9] text-left text-[13.5px] font-normal text-[#16132e]/55">
             <tr>
-              <th className="px-5 py-3">Model</th>
-              <th className="px-5 py-3">Access</th>
-              <th className="px-5 py-3 text-right">Price / min</th>
-              <th className="px-5 py-3 text-right">WER</th>
-              <th className="px-5 py-3 text-right">p50 latency</th>
-              <th className="px-5 py-3 text-right">Added</th>
+              <th className="px-5 py-3 font-normal">Model</th>
+              <th className="px-5 py-3 font-normal">Access</th>
+              <th className="px-5 py-3 font-normal text-right">Price / min</th>
+              <th className="px-5 py-3 font-normal text-right">WER</th>
+              <th className="px-5 py-3 font-normal text-right">p50 latency</th>
+              <th className="px-5 py-3 font-normal text-right">Added</th>
             </tr>
           </thead>
           <tbody className="tabular-nums">
@@ -67,6 +72,7 @@ export default function Models() {
         </table>
       </div>
       <p className="mt-4 text-xs text-[#16132e]/40">Benchmark: 20 LibriSpeech test-clean clips (CC BY 4.0), the same clips for every model. Voxline is a fictional company.</p>
-    </main>
+      </div>
+    </>
   );
 }

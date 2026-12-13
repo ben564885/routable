@@ -67,7 +67,7 @@ export function Hero() {
             preload="auto"
           />
           {/* A soft dark veil so the white headline stays easy to read. */}
-          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: "linear-gradient(180deg, rgb(8 6 16 / 0.35) 0%, rgb(8 6 16 / 0.15) 45%, rgb(8 6 16 / 0.7) 100%)" }} />
+          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: "linear-gradient(180deg, rgb(8 6 16 / 0.55) 0%, rgb(8 6 16 / 0.45) 45%, rgb(8 6 16 / 0.75) 100%)" }} />
 
           <div className="relative mx-auto max-w-[96vw] text-center sm:max-w-none">
             <h1 className="mx-auto max-w-5xl text-balance font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.045em] text-white sm:text-[min(4.6rem,7vh,5vw)]">

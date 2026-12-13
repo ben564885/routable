@@ -20,7 +20,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${figtree.variable} ${geist.variable} ${geistMono.variable}`}>
       <body className="min-h-dvh bg-white font-sans text-[#16132e] antialiased">
         <SmoothScroll />
-        <Suspense fallback={<div className="h-14" />}>
+        <Suspense fallback={null}>
           <Header />
         </Suspense>
         {children}

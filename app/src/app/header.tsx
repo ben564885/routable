@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 /** On the landing page the bar floats inside the hero card (white). On the platform pages it is a light sticky bar. */
 export function Header() {
   const onHero = usePathname() === "/";
+  // The app pages have their own sidebar.
+  if (!onHero) return null;
   const link = onHero
     ? "rounded-full px-3 py-1.5 text-white/75 transition hover:bg-white/10 hover:text-white"
     : "rounded-full px-3 py-1.5 text-[#16132e]/60 transition hover:bg-black/[0.04] hover:text-[#16132e]";

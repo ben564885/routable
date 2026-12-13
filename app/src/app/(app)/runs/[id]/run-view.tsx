@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { KIND, LABEL, Progress, StepDot, ago, runStatus, stateText, type Run } from "../../board-view";
+import { LayoutList, Loader2, SendHorizontal } from "lucide-react";
+import { KIND, LABEL, Progress, StatusIcon, StepDot, ago, runGroup, runStatus, stateText, type Run } from "../../../board-view";
+import { TopBar } from "../../topbar";
+import { Button } from "@/components/ui/button";
 
 type Msg = { id: string; text: string; createdAt: string; by: { handle?: string; name?: string; profile?: string | null } };
 type Data = {
@@ -39,7 +42,7 @@ export function RunView({ id }: { id: string }) {
     return () => { live = false; clearInterval(t); };
   }, [id]);
 
-  if (!data) return <div className="py-32 text-center text-[#16132e]/45">Reading the board…</div>;
+  if (!data) return <><TopBar icon={LayoutList} crumbs={["routable", "Runs", "…"]} /><div className="py-32 text-center text-[14px] text-[#16132e]/45">Reading the board…</div></>;
   const { run } = data;
   const st = runStatus(run);
   const review = run.steps.find((s) => s.step === "review");
@@ -70,16 +73,21 @@ export function RunView({ id }: { id: string }) {
   ];
 
   return (
-    <div>
-      <Link href="/board" className="text-sm font-medium text-[#16132e]/50 hover:text-[#16132e]">← Board</Link>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <h1 className="font-display font-mono text-3xl font-bold tracking-[-0.03em] sm:text-[2.4rem]">{run.model}</h1>
-        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${st.cls}`}>{st.text}</span>
+    <>
+      <TopBar icon={LayoutList} crumbs={["routable", <Link key="r" href="/board" className="hover:text-[#16132e]">Runs</Link>, run.model]} />
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/[0.06] px-6 py-3.5">
+        <div className="flex min-w-0 items-center gap-3">
+          <StatusIcon group={runGroup(run)} />
+          <h1 className="truncate font-display text-[22px] font-bold tracking-[-0.03em]">{run.model}</h1>
+          <span className={`inline-flex rounded-full px-2 py-0.5 text-[12px] font-medium ring-1 ring-inset ${st.cls}`}>{st.text}</span>
+        </div>
+        <div className="flex items-center gap-4">
+          <span className="text-[13px] text-[#16132e]/45">Started {ago(run.createdAt)} · 7 Board tasks</span>
+          <div className="w-56"><Progress steps={run.steps} /></div>
+        </div>
       </div>
-      <p className="mt-2 text-sm text-[#16132e]/50">Run {run.runId.split("-").pop()} · started {ago(run.createdAt)} · a thread with 7 tasks on Vercel Board</p>
-      <div className="mt-6 max-w-xl"><Progress steps={run.steps} /></div>
-
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="px-6 pb-12 pt-8">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <ol className="relative space-y-8 before:absolute before:bottom-4 before:left-4 before:top-4 before:w-px before:bg-black/[0.08]">
           {data.threads.map((t) => {
             const msgs = t.thread?.replies ?? [];
@@ -95,7 +103,7 @@ export function RunView({ id }: { id: string }) {
                   {msgs.length === 0 && <p className="mt-1.5 text-sm text-[#16132e]/40">Waits for the step before it.</p>}
                   <div className="mt-2.5 space-y-2">
                     {msgs.map((m) => (
-                      <div key={m.id} className="rounded-2xl border border-black/[0.06] bg-white px-4 py-3 shadow-[0_1px_2px_rgba(22,19,46,0.04)]">
+                      <div key={m.id} className="rounded-xl border border-black/[0.06] bg-white px-4 py-3 shadow-[0_1px_2px_rgba(22,19,46,0.04)]">
                         <div className="mb-1 flex items-center gap-2 text-[11px] text-[#16132e]/45">
                           <span className="font-mono font-medium text-[#16132e]/70">{who(m)}</span>· {time(m.createdAt)}
                         </div>
@@ -109,10 +117,11 @@ export function RunView({ id }: { id: string }) {
               </li>
             );
           })}
+          <Composer id={id} />
         </ol>
 
-        <aside className="lg:sticky lg:top-20 lg:self-start">
-          <div className="rounded-3xl border border-black/[0.07] bg-[#f6f6fb] p-5">
+        <aside className="lg:sticky lg:top-4 lg:self-start">
+          <div className="rounded-2xl border border-black/[0.06] bg-[#f7f7f9] p-4">
             <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#16132e]/45">Decision</div>
             <dl className="mt-3 divide-y divide-black/[0.06] rounded-2xl bg-white px-4 shadow-sm ring-1 ring-black/[0.05]">
               {facts.map(([k, v]) => (
@@ -131,7 +140,7 @@ export function RunView({ id }: { id: string }) {
                 <button
                   onClick={approve}
                   disabled={!canApprove || busy}
-                  className="mt-4 h-12 w-full rounded-full bg-[#16132e] text-[15px] font-semibold text-white transition hover:bg-[#2a2550] disabled:cursor-not-allowed disabled:bg-black/10 disabled:text-black/35"
+                  className="mt-4 h-11 w-full rounded-xl bg-[#16132e] text-[14px] font-medium text-white shadow-sm transition hover:bg-[#2a2550] disabled:cursor-not-allowed disabled:bg-black/10 disabled:text-black/35"
                 >
                   {run.approved ? "Approved · merging…" : busy ? "Approving…" : "Approve & merge"}
                 </button>
@@ -140,11 +149,39 @@ export function RunView({ id }: { id: string }) {
                 </p>
               </>
             )}
-            {prUrl && <a href={prUrl} className="mt-3 flex h-10 items-center justify-center rounded-full border border-black/10 bg-white text-sm font-semibold transition hover:bg-black/[0.03]">View PR on GitHub ↗</a>}
+            {prUrl && <a href={prUrl} className="mt-2 flex h-10 items-center justify-center rounded-xl border border-black/[0.09] bg-white text-[14px] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-black/[0.03]">View PR on GitHub ↗</a>}
             {note && <p className="mt-3 text-sm text-[#16132e]/70">{note}</p>}
           </div>
         </aside>
       </div>
-    </div>
+      </div>
+    </>
+  );
+}
+
+/** Reply in the run's Board thread. "approve" or "reject" here does the same as in Slack. */
+function Composer({ id }: { id: string }) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  async function send() {
+    if (!text.trim()) return;
+    setBusy(true);
+    const r = await fetch(`/api/runs/${id}/reply`, { method: "POST", body: JSON.stringify({ text }) }).then((x) => x.json()).catch((e) => ({ ok: false, error: String(e) }));
+    setBusy(false);
+    setNote(r.ok ? "Posted to the run thread on Vercel Board and in Slack." : r.error);
+    if (r.ok) setText("");
+  }
+  return (
+    <li className="relative flex gap-4">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-amber-100 text-[11px] font-bold text-amber-800 ring-4 ring-white">You</span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2 rounded-xl border border-black/[0.09] bg-white p-1.5 pl-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] focus-within:ring-2 focus-within:ring-[#5b5fe0]/25">
+          <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} placeholder="Reply to the thread… (try: approve)" className="h-8 flex-1 bg-transparent text-[14px] outline-none placeholder:text-[#16132e]/40" />
+          <Button size="sm" onClick={send} disabled={busy || !text.trim()}>{busy ? <Loader2 className="animate-spin" /> : <SendHorizontal />}Send</Button>
+        </div>
+        {note && <p className="mt-2 text-[12.5px] text-[#16132e]/55">{note}</p>}
+      </div>
+    </li>
   );
 }

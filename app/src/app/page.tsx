@@ -82,7 +82,7 @@ export default function Home() {
       {/* Close. */}
       <section className="px-3 pb-3 pt-48 sm:pt-60">
         <div className="relative isolate mx-auto max-w-[1900px] overflow-hidden rounded-[32px] bg-[#08060f] px-6 py-36 text-center text-white sm:py-48">
-          <video aria-hidden className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-70" src="/hero.mp4" poster="/hero.jpg" autoPlay muted loop playsInline />
+          <video aria-hidden className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-45" src="/hero.mp4" poster="/hero.jpg" autoPlay muted loop playsInline />
           <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#08060f]/70 via-[#08060f]/30 to-[#08060f]/80" />
           <h2 className="text-balance text-4xl font-bold leading-[1.05] tracking-[-0.045em] sm:text-6xl">Every new model waits for your approval.</h2>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
