@@ -37,7 +37,7 @@ export default function Home() {
           <span className="text-[#16132e]/25">Two get routed.</span>
         </h2>
         <p className="mx-auto mt-8 max-w-md font-sans text-lg leading-relaxed text-[#16132e]/55">
-          Each one costs an engineer a day. Routable gives that day to agents.
+          Each one takes an engineer about a day to add. Routable does that work with agents.
         </p>
       </section>
 
@@ -84,7 +84,7 @@ export default function Home() {
         <div className="relative isolate mx-auto max-w-[1900px] overflow-hidden rounded-[32px] bg-[#08060f] px-6 py-36 text-center text-white sm:py-48">
           <video aria-hidden className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-70" src="/hero.mp4" poster="/hero.jpg" autoPlay muted loop playsInline />
           <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#08060f]/70 via-[#08060f]/30 to-[#08060f]/80" />
-          <h2 className="text-balance text-4xl font-bold leading-[1.05] tracking-[-0.045em] sm:text-6xl">You approve. Agents do the rest.</h2>
+          <h2 className="text-balance text-4xl font-bold leading-[1.05] tracking-[-0.045em] sm:text-6xl">Every new model waits for your approval.</h2>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
             <Link href="/board" className="inline-flex h-14 items-center rounded-full bg-white px-7 text-lg font-semibold text-[#16132e] transition hover:bg-white/85">
               Open the board

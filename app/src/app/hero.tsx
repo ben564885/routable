@@ -70,14 +70,11 @@ export function Hero() {
           <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: "linear-gradient(180deg, rgb(8 6 16 / 0.35) 0%, rgb(8 6 16 / 0.15) 45%, rgb(8 6 16 / 0.7) 100%)" }} />
 
           <div className="relative mx-auto max-w-[96vw] text-center sm:max-w-none">
-            <h1 className="font-display text-[2.9rem] font-bold leading-[0.98] tracking-[-0.05em] text-white sm:whitespace-nowrap sm:text-[min(5.2rem,7.4vh,5.6vw)]">
-              New model in.
-              <br className="sm:hidden" />
-              <span className="hidden sm:inline">{" "}</span>
-              Routed by lunch.
+            <h1 className="mx-auto max-w-5xl text-balance font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.045em] text-white sm:text-[min(4.6rem,7vh,5vw)]">
+              Benchmark and deploy new speech models as soon as they release.
             </h1>
-            <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-white/70 sm:text-lg">
-              Agents benchmark, wire and test every new speech model. You approve.
+            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
+              Agents test each new model against the models you already use, add it to your router and open a pull request. You approve the merge.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <a

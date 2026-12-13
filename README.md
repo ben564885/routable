@@ -1,6 +1,6 @@
 # Routable
 
-**New speech model in. Routed by lunch.**
+**Benchmark and deploy new speech models as soon as they release.**
 
 Routable is a software factory for a voice-AI router. When a new speech-to-text model ships, a team of agents on **Vercel Board** takes it from "announced" to "routed": they write the spec, write the adapter, benchmark it against every routed model on real audio, decide with a fixed rule, wire the catalog and price, test a real call with a billing check, and open a PR. One person reads the evidence and clicks **Approve & merge**.
 

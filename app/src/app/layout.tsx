@@ -11,7 +11,7 @@ const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Routable · new speech model in, routed model out",
+  title: "Routable · Benchmark and deploy new speech models",
   description: "A software factory: agents on Vercel Board take a new speech model from announcement to benchmarked, priced, tested and routed. A person approves.",
 };
 
