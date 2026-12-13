@@ -55,12 +55,16 @@ export function Hero() {
           className="relative flex shrink-0 items-center justify-center overflow-hidden px-5"
           style={{ backgroundColor: DEEP, width: `min(1900px, calc(100vw - ${2 * EDGE}px))`, height: `calc(100svh - ${2 * EDGE}px)`, minHeight: 520, borderRadius: 32 }}
         >
-          {/* A still image with a slow drift: calmer than video, and it reads as "a route across the horizon". */}
-          <img
+          <video
             aria-hidden
-            alt=""
-            src="/horizon.jpg"
-            className="hero-drift pointer-events-none absolute inset-0 h-full w-full object-cover"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            src="/hero.mp4"
+            poster="/hero.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
           />
           {/* A soft dark veil so the white headline stays easy to read. */}
           <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: "linear-gradient(180deg, rgb(8 6 16 / 0.35) 0%, rgb(8 6 16 / 0.15) 45%, rgb(8 6 16 / 0.7) 100%)" }} />

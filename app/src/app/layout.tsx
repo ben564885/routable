@@ -3,6 +3,8 @@ import { Figtree, Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { Header } from "./header";
 import "./globals.css";
+import "lenis/dist/lenis.css";
+import { SmoothScroll } from "./smooth-scroll";
 
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"], weight: ["500", "600", "700", "800"] });
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -17,6 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${figtree.variable} ${geist.variable} ${geistMono.variable}`}>
       <body className="min-h-dvh bg-white font-sans text-[#16132e] antialiased">
+        <SmoothScroll />
         <Suspense fallback={<div className="h-14" />}>
           <Header />
         </Suspense>
