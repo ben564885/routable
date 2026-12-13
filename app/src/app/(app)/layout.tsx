@@ -18,7 +18,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <SearchBox models={(catalog as { id: string; name: string; status: string }[]).filter((m) => m.status !== "retired").map(({ id, name }) => ({ id, name }))} />
         </Suspense>
         <div className="flex items-center justify-end gap-2">
-          <span className="flex items-center gap-1.5 text-[12px] text-[#b5b5b5]"><span className="size-1.5 rounded-full bg-[#29845a] pulse-dot" />Live</span>
           <a href="https://app.slack.com/client/T0CS6CUCHHQ/C0CS6D72N1G" target="_blank" title="Open #routable in the Voxline Slack" className="flex h-8 items-center gap-2 rounded-lg bg-[#303030] pl-1 pr-2.5 text-[12px] font-[550] text-white transition hover:bg-[#4a4a4a]">
             <span className="grid size-6 place-items-center rounded-md bg-[#36fba1] text-[11px] font-bold text-[#014b40]">VX</span>Voxline
           </a>
