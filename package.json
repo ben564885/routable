@@ -8,6 +8,8 @@
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.167",
+    "@vercel/board": "^0.80.0",
+    "@vercel/sandbox": "^5.3.1",
     "ai": "^7.1.5"
   }
 }

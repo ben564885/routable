@@ -1,0 +1,38 @@
+import { Sandbox } from "@vercel/sandbox";
+
+const REPO = "https://github.com/ben564885/routable.git";
+
+/** Run router commands in a fresh Vercel Sandbox on one branch of the repo. Returns stdout of each step. */
+export async function inSandbox(
+  revision: string,
+  steps: { cmd: string; args: string[] }[],
+  log: (line: string) => void = () => {},
+) {
+  const env: Record<string, string> = {
+    GROQ_API_KEY: process.env.GROQ_API_KEY ?? "",
+    VERCEL_OIDC_TOKEN: process.env.VERCEL_OIDC_TOKEN ?? "",
+    AI_SDK_LOG_WARNINGS: "false",
+  };
+  const sandbox = await Sandbox.create({
+    source: { type: "git", url: REPO, revision, depth: 1 },
+    runtime: "node24",
+    timeout: 10 * 60_000,
+    env,
+  } as Parameters<typeof Sandbox.create>[0]);
+  log(`sandbox ${sandbox.sandboxId} started on ${revision}`);
+  try {
+    const cwd = "/vercel/sandbox";
+    const install = await sandbox.runCommand({ cmd: "npm", args: ["install", "--no-audit", "--no-fund", "--omit=dev"], cwd });
+    if (install.exitCode !== 0) throw new Error(`npm install failed: ${(await install.stderr()).slice(-400)}`);
+    const results: { exitCode: number; stdout: string; stderr: string }[] = [];
+    for (const s of steps) {
+      const r = await sandbox.runCommand({ cmd: s.cmd, args: s.args, cwd });
+      const out = { exitCode: r.exitCode, stdout: await r.stdout(), stderr: await r.stderr() };
+      results.push(out);
+      log(`${s.cmd} ${s.args.join(" ")} → exit ${out.exitCode}`);
+    }
+    return { sandboxId: sandbox.sandboxId, results };
+  } finally {
+    await sandbox.stop().catch(() => {});
+  }
+}

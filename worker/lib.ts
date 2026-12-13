@@ -1,0 +1,106 @@
+import { board } from "@vercel/board";
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+export const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
+export const CHANNEL = "routable";
+export const team = board({ team: "ben564885s-projects" } as Parameters<typeof board>[0]);
+
+export const STEPS = ["spec", "adapter", "bench", "gate", "wiring", "qa", "review"] as const;
+export type Step = (typeof STEPS)[number];
+
+/** Who does each step: the Board profile it acts as, and what kind of worker it is. */
+export const AGENTS: Record<Step, { profile: string; title: string; kind: string }> = {
+  spec: { profile: "planner", title: "Read the docs, write the spec", kind: "AI SDK · AI Gateway" },
+  adapter: { profile: "adapter-droid", title: "Write the provider adapter", kind: "Factory Droid" },
+  bench: { profile: "bench", title: "Benchmark against the router", kind: "Vercel Sandbox" },
+  gate: { profile: "gate", title: "Decide: route or not", kind: "Rule" },
+  wiring: { profile: "wiring-droid", title: "Add to catalog, pricing, changelog", kind: "Factory Droid" },
+  qa: { profile: "qa", title: "Test call + billing check", kind: "Vercel Sandbox" },
+  review: { profile: "release", title: "Open the PR, wait for approval", kind: "Human gate" },
+};
+
+export type RunState = {
+  runId: string;
+  rootId: string;
+  modelId: string;
+  slug: string;
+  branch: string;
+  tasks: Partial<Record<Step, string>>;
+  spec?: Spec;
+  bench?: BenchRow[];
+  qa?: { ok: boolean; checks: { name: string; ok: boolean; detail: string }[] };
+  pr?: string;
+};
+
+export type Spec = {
+  vendor: string;
+  name: string;
+  access: "ai-gateway" | "vendor-direct";
+  billingUnit: string;
+  pricePerMinute: number;
+  priceMath: string;
+  returnsDuration: boolean;
+  languages: string[];
+  notes: string[];
+};
+
+export type BenchRow = {
+  id: string;
+  wer: number;
+  latencyP50Ms: number;
+  pricePerMinute: number;
+  clips: number;
+  failures: { file: string; error: string }[];
+};
+
+const runsDir = join(ROOT, "runs");
+export const runFile = (runId: string) => join(runsDir, runId, "state.json");
+export function loadRun(runId: string): RunState {
+  return JSON.parse(readFileSync(runFile(runId), "utf8"));
+}
+export function saveRun(s: RunState) {
+  mkdirSync(join(runsDir, s.runId), { recursive: true });
+  writeFileSync(runFile(s.runId), JSON.stringify(s, null, 2));
+}
+export const worktree = (s: RunState) => join(runsDir, s.runId, "repo");
+
+export function sh(cmd: string, args: string[], cwd = ROOT): string {
+  return execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+}
+
+/** Run a Factory Droid headless in the run's worktree. Streams nothing; returns its final text. */
+export function droid(s: RunState, prompt: string, onLine?: (l: string) => void): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const bin = join(process.env.HOME!, ".local/bin/droid");
+    const p = spawn(
+      bin,
+      ["exec", "-m", process.env.DROID_MODEL ?? "anthropic/claude-sonnet-5.5", "--auto", "high", "--cwd", worktree(s), prompt],
+      { env: { ...process.env, AI_GATEWAY_API_KEY: process.env.VERCEL_OIDC_TOKEN ?? "" }, stdio: ["ignore", "pipe", "pipe"] },
+    );
+    let out = "", err = "";
+    p.stdout.on("data", (d) => { out += d; onLine?.(String(d)); });
+    p.stderr.on("data", (d) => (err += d));
+    p.on("close", (code) => (code === 0 ? resolve(out.trim()) : reject(new Error(`droid exited ${code}: ${(err || out).slice(-500)}`))));
+  });
+}
+
+export function ensureWorktree(s: RunState) {
+  if (existsSync(worktree(s))) return;
+  sh("git", ["fetch", "-q", "origin", "main"]);
+  sh("git", ["worktree", "add", "-q", "-B", s.branch, worktree(s), "origin/main"]);
+  sh("ln", ["-s", join(ROOT, "node_modules"), join(worktree(s), "node_modules")]);
+}
+
+export function commitAndPush(s: RunState, message: string): string {
+  const wt = worktree(s);
+  sh("git", ["add", "-A"], wt);
+  const dirty = sh("git", ["status", "--porcelain"], wt);
+  if (dirty) sh("git", ["-c", "user.name=Routable", "-c", "user.email=routable@users.noreply.github.com", "commit", "-qm", message], wt);
+  sh("git", ["push", "-q", "-f", "origin", s.branch], wt);
+  return sh("git", ["rev-parse", "--short", "HEAD"], wt);
+}
+
+export const pct = (x: number) => `${(x * 100).toFixed(2)}%`;
+export const usd = (x: number) => `$${x.toFixed(4)}`;
