@@ -16,7 +16,7 @@ const PEOPLE = {
 type Who = keyof typeof PEOPLE;
 
 const CHANNELS: Record<string, { purpose: string; msgs: [Who, string][] }> = {
-  general: {
+  "all-voxline": {
     purpose: "Company-wide news",
     msgs: [
       ["priya", "Morning all :wave: Quick reminder: board update is Thursday. Please drop wins from this week in the doc by Wed EOD."],
