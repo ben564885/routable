@@ -55,19 +55,15 @@ export function Hero() {
           className="relative flex shrink-0 items-center justify-center overflow-hidden px-5"
           style={{ backgroundColor: DEEP, width: `min(1900px, calc(100vw - ${2 * EDGE}px))`, height: `calc(100svh - ${2 * EDGE}px)`, minHeight: 520, borderRadius: 32 }}
         >
-          <video
+          {/* A still image with a slow drift: calmer than video, and it reads as "a route across the horizon". */}
+          <img
             aria-hidden
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-            src="/hero.mp4"
-            poster="/hero.jpg"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
+            alt=""
+            src="/horizon.jpg"
+            className="hero-drift pointer-events-none absolute inset-0 h-full w-full object-cover"
           />
           {/* A soft dark veil so the white headline stays easy to read. */}
-          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundColor: "rgb(13 11 26 / 0.45)" }} />
+          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: "linear-gradient(180deg, rgb(8 6 16 / 0.35) 0%, rgb(8 6 16 / 0.15) 45%, rgb(8 6 16 / 0.7) 100%)" }} />
 
           <div className="relative mx-auto max-w-[96vw] text-center sm:max-w-none">
             <h1 className="font-display text-[2.9rem] font-bold leading-[0.98] tracking-[-0.05em] text-white sm:whitespace-nowrap sm:text-[min(5.2rem,7.4vh,5.6vw)]">
@@ -76,8 +72,8 @@ export function Hero() {
               <span className="hidden sm:inline">{" "}</span>
               Routed by lunch.
             </h1>
-            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/70 sm:mt-5 sm:text-lg">
-              Agents benchmark a new speech model, write the integration, set the price and test a real call. One person reads the evidence and approves.
+            <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-white/70 sm:text-lg">
+              Agents benchmark, wire and test every new speech model. You approve.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <a
@@ -87,11 +83,8 @@ export function Hero() {
                 Open the board
                 <ArrowRight />
               </a>
-              <a
-                href="/models"
-                className="inline-flex h-12 items-center rounded-full border border-white/25 px-6 text-base font-semibold text-white transition hover:bg-white/10 sm:h-14 sm:text-lg"
-              >
-                See routed models
+              <a href="/models" className="inline-flex h-12 items-center px-4 text-base font-semibold text-white/80 transition hover:text-white sm:h-14 sm:text-lg">
+                Routed models
               </a>
             </div>
           </div>

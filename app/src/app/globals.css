@@ -31,3 +31,7 @@
 
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .shimmer { background: linear-gradient(90deg, #5b5fe0 0%, #a5a8ff 50%, #5b5fe0 100%); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
+
+@keyframes drift { from { transform: scale(1.04) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); } }
+.hero-drift { animation: drift 24s ease-in-out infinite alternate; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .hero-drift { animation: none; } }
