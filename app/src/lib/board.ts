@@ -88,7 +88,7 @@ export async function approveRun(runId: string, who: string) {
   const run = runs.find((r) => r.runId === runId);
   if (!run) throw new Error("no such run");
   const t = team();
-  await t.label(run.rootId, { approved: "yes" } as never);
+  await t.label(run.rootId, { set: { approved: "yes" } } as never);
   await t.reply(run.rootId, `✅ Approved by ${who} in Routable. The release agent will merge the PR.`);
 }
 

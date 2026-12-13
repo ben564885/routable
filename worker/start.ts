@@ -11,7 +11,7 @@ export async function startRun(modelId: string, source = "", requestedBy = "Voxl
   const labels = { kind: "run", run: runId, model: modelId };
   let rootId: string;
   if (fromMessage) {
-    await team.label(fromMessage, labels as never);
+    await team.label(fromMessage, { set: labels } as never);
     rootId = fromMessage;
   } else {
     const root = await team.post(CHANNEL, {

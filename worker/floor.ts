@@ -238,7 +238,7 @@ async function approvals() {
         await team.tasks.unblock(s.tasks.review!).catch(() => {});
         const c = await rel.tasks.claim(s.tasks.review!);
         await c.complete(`merged ${s.pr}`);
-        await team.label(s.rootId, { merged: "yes" } as never);
+        await team.label(s.rootId, { set: { merged: "yes" } } as never);
         await rel.reply(s.rootId, `🟢 Merged ${s.pr}. \`${s.modelId}\` is routable. Vercel is redeploying the Models page.`);
         console.log(`[approvals] merged ${s.pr}`);
       }
@@ -284,13 +284,13 @@ async function command(m: NonNullable<Ev["message"]>) {
   }
   if (yes) {
     console.log(`[commands] ${who}: approve ${s.runId}`);
-    await team.label(s.rootId, { approved: "yes" } as never);
+    await team.label(s.rootId, { set: { approved: "yes" } } as never);
     await rel.reply(s.rootId, `Approved by ${who}. Rebasing and merging ${s.pr}…`);
   } else {
     console.log(`[commands] ${who}: reject ${s.runId}`);
     try { sh("gh", ["pr", "close", s.pr, "--repo", "ben564885/routable", "--comment", `Rejected by ${who} in #routable.`]); } catch {}
     await team.tasks.cancel(s.tasks.review!, `Rejected by ${who}`).catch(() => {});
-    await team.label(s.rootId, { rejected: "yes" } as never);
+    await team.label(s.rootId, { set: { rejected: "yes" } } as never);
     await rel.reply(s.rootId, `Rejected by ${who}. Closed ${s.pr}. \`${s.modelId}\` stays out of the router.`);
   }
 }
