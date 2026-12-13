@@ -31,10 +31,12 @@ Routable is a software factory for that backlog. A new model goes in. Seven agen
 
 1. Open https://routable.vercel.app and scroll to **The board**.
 2. Click a run to see each agent's evidence: spec, diff stat, benchmark table, gate decision, QA checks and PR.
-3. Sample input: `elevenlabs/scribe-v2`. Expected result: the model passes the gate (WER [WER] vs. [BEST] best routed, [LAT] p50). QA passes, and the PR waits for approval. After approval, `/models` lists Scribe v2 at $0.00367/min.
+3. Sample input: `elevenlabs/scribe-v2`. Expected result: the model passes the gate (WER 2.46% vs. 1.56% best routed, 448 ms p50 vs. 3,623 ms for AssemblyAI). QA passes, and the PR waits for approval. After approval, `/models` lists Scribe v2 at $0.00367/min.
 4. Harder case: `google/gemini-3.5-transcribe` bills per token and returns no audio duration. The spec agent converts the token price to a price per minute. The adapter must measure the duration itself, from the FLAC header. Without that, QA's billing check fails.
 
 ## Results
 
-- Elapsed time per model: [RUN_MIN] minutes from "new model" to a PR that waits for approval, against about 1 day by hand.
-- [fill after runs]
+- **Time:** the Gemini run took about 3 minutes from "Start a run" to a PR that waits for approval: spec, Droid adapter, a 60-call Sandbox benchmark, gate, Droid wiring, Sandbox QA and PR. By hand, the same work took about a day per model (4 days for the last model in the fictional Voxline Slack).
+- **ElevenLabs Scribe v2:** WER 2.46%, p50 448 ms, $0.00367/min. The gate passed, and QA passed 7/7 on the first attempt (billed $0.00367/min against a catalog price of $0.00367). PR #2.
+- **Gemini 3.5 Transcribe (harder case):** the model bills per token and returns no duration. The planner converted the token price to $0.00624/min, and the Droid's adapter measures the duration from the FLAC header. WER 2.90%, p50 1,322 ms. QA billed $0.00624/min against a catalog price of $0.00624/min. PR #1.
+- **Quality checks are on the same 20 clips for every model,** so the routed models and the new model are compared directly.
