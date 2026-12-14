@@ -16,7 +16,7 @@
     "addedAt": "2026-10-02",
     "bench": {
       "wer": 0.029,
-      "latencyP50Ms": 226,
+      "latencyP50Ms": 215,
       "clips": 20,
       "date": "2026-12-14"
     }
@@ -37,7 +37,7 @@
     "addedAt": "2026-08-19",
     "bench": {
       "wer": 0.0156,
-      "latencyP50Ms": 3689,
+      "latencyP50Ms": 3579,
       "clips": 20,
       "date": "2026-12-14"
     }
@@ -53,8 +53,8 @@
     ],
     "status": "routed",
     "bench": {
-      "wer": 0.0201,
-      "latencyP50Ms": 336,
+      "wer": 0.0246,
+      "latencyP50Ms": 342,
       "clips": 20,
       "date": "2026-12-14"
     },
@@ -77,7 +77,7 @@
     "status": "routed",
     "bench": {
       "wer": 0.0223,
-      "latencyP50Ms": 524,
+      "latencyP50Ms": 503,
       "clips": 20,
       "date": "2026-12-14"
     },
@@ -96,10 +96,28 @@
     "status": "routed",
     "bench": {
       "wer": 0.029,
-      "latencyP50Ms": 1322,
+      "latencyP50Ms": 1162,
       "clips": 20,
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "addedAt": "2026-12-13"
+  },
+  {
+    "id": "inworld/inworld-stt-1",
+    "vendor": "inworld",
+    "name": "STT-1",
+    "access": "ai-gateway",
+    "pricePerMinute": 0.0025,
+    "languages": [
+      "multilingual"
+    ],
+    "status": "routed",
+    "bench": {
+      "wer": 0.0223,
+      "latencyP50Ms": 252,
+      "clips": 20,
+      "date": "2026-12-14"
+    },
+    "addedAt": "2026-12-14"
   }
 ]
