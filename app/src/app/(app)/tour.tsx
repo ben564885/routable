@@ -72,11 +72,11 @@ export function Tour({ page = "board" }: { page?: "board" | "run" }) {
   // Place the card below the spotlight, else above, else to its right, else to its left; over it only when nothing fits.
   const CARD = 190, W = 380, vw = window.innerWidth, vh = window.innerHeight;
   const sideTop = Math.min(Math.max(8, box.top + 24), vh - CARD - 8);
-  const pos =
+  const pos: React.CSSProperties =
     box.top + box.height + 14 + CARD < vh ? { left: Math.min(Math.max(16, box.left), vw - W - 16), top: box.top + box.height + 14 }
     : box.top - 14 - CARD >= 8 ? { left: Math.min(Math.max(16, box.left), vw - W - 16), top: box.top - 14 - CARD }
-    : box.left + box.width + 14 + W <= vw - 8 ? { left: box.left + box.width + 14, top: sideTop }
-    : box.left - 14 - W >= 8 ? { left: box.left - 14 - W, top: sideTop }
+    : box.left + box.width + 14 + 300 <= vw - 8 ? { left: box.left + box.width + 14, top: sideTop, width: 300 }
+    : box.left - 14 - 300 >= 8 ? { left: box.left - 14 - 300, top: sideTop, width: 300 }
     : { left: Math.min(Math.max(16, box.left), vw - W - 16), top: Math.max(8, vh - CARD - 16) };
   const done = typed >= text.length;
   const next = () => {
