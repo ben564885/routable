@@ -69,7 +69,11 @@ export function Tour({ page = "board" }: { page?: "board" | "run" }) {
   const clickable = page === "board" && step === LAST;
   const pad = clickable ? 6 : 8;
   const box = { left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: Math.min(rect.height + pad * 2, window.innerHeight - 40) };
-  const below = box.top + box.height + 200 < window.innerHeight;
+  // Place the card below the spotlight, else above it, and only inside it when neither fits.
+  const CARD = 190;
+  const top = box.top + box.height + 14 + CARD < window.innerHeight ? box.top + box.height + 14
+    : box.top - 14 - CARD >= 8 ? box.top - 14 - CARD
+    : Math.max(8, window.innerHeight - CARD - 16);
   const done = typed >= text.length;
   const next = () => {
     if (s.go) { const el = document.querySelector(`[data-tour="${s.target}"]`) as HTMLElement; setStep(null); router.push(s.go(el)); return; }
@@ -82,7 +86,7 @@ export function Tour({ page = "board" }: { page?: "board" | "run" }) {
       {!clickable && <div className="absolute inset-0" onClick={(e) => e.stopPropagation()} />}
       <div
         className="pointer-events-auto absolute w-[min(380px,calc(100vw-32px))] bg-[#0a0a0a] p-5 text-white shadow-[0_24px_48px_-12px_rgba(0,0,0,0.6)] transition-all duration-500 ease-out"
-        style={{ left: Math.min(Math.max(16, box.left), window.innerWidth - 396), top: below ? box.top + box.height + 14 : Math.max(16, box.top + 24) }}
+        style={{ left: Math.min(Math.max(16, box.left), window.innerWidth - 396), top }}
       >
         <div className="flex items-center gap-2 text-[12px] font-[650] uppercase tracking-wide text-[#36fba1]">
           <span className="size-2 bg-[#36fba1]" />{s.title}
