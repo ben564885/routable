@@ -6,10 +6,11 @@ const KEY = "routable-tour-v1";
 const label12 = (hm: string) => { const h = Number(hm.slice(0, 2)); return `${h % 12 || 12}:${hm.slice(3)} ${h < 12 ? "AM" : "PM"}`; };
 
 type Step = { target: string; title: string; text: (at: string) => string; button: string };
-const LAST = 2;
+const LAST = 3;
 const STEPS: Step[] = [
   { target: "launches", title: "Launches detected", text: (at) => `Every morning at ${at}, your scout agent finds every speech model launched in the past 24 hours. Start one with Start run, or reply "start" in Slack.`, button: "Next" },
   { target: "runs", title: "Runs", text: () => "When you click Start run, the run shows up here. Seven agents on Vercel Board hand it off, step by step, and you approve the PR at the end.", button: "Next" },
+  { target: "approval-row", title: "Approve", text: () => "After a run finishes, all the details show here: the benchmark, the gate, QA and the PR. All you do is Approve & merge.", button: "Next" },
   { target: "first-start", title: "Your turn", text: () => "Start the run on the first model. Then watch it move through the steps here, or in the Slack thread.", button: "Done" },
 ];
 
@@ -33,7 +34,7 @@ export function Tour() {
   useEffect(() => {
     if (step === null) return;
     const el = document.querySelector(`[data-tour="${STEPS[step].target}"]`) as HTMLElement | null;
-    if (!el) return;
+    if (!el) { if (step + 1 < STEPS.length) setStep(step + 1); else { localStorage.setItem(KEY, "1"); setStep(null); } return; }
     el.scrollIntoView({ block: "center", behavior: "smooth" });
     const onClick = () => { localStorage.setItem(KEY, "1"); setStep(null); };
     if (step === LAST) el.addEventListener("click", onClick, { once: true });

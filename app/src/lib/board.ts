@@ -57,7 +57,7 @@ async function listRunsNow(): Promise<RunSummary[]> {
     threads: { message: Msg }[];
   };
   const runs = await Promise.all(
-    threads.map(async ({ message: m }) => {
+    threads.filter(({ message: m }) => m.labels.hidden !== "yes").map(async ({ message: m }) => {
       const list = async (channel: string) => ((await t.tasks.list({ channel, label: { run: m.labels.run }, state: "all", limit: 20 } as never)) as unknown as { tasks: unknown[] }).tasks;
       const found = await list(TASKS);
       const { tasks } = { tasks: found.length ? found : await list(CHANNEL) } as unknown as {
