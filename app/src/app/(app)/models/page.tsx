@@ -1,3 +1,4 @@
+import { VendorLogo } from "../../vendor-logo";
 import catalog from "../../../../../router/catalog.json";
 import { PageHeader } from "../topbar";
 
@@ -52,8 +53,10 @@ export default function Models() {
             {rows.map((e) => (
               <tr key={e.id} id={e.id} className="scroll-mt-20 target:bg-[#fff8db] border-t border-[#ebebeb] first:border-0">
                 <td className="px-3 py-2.5">
+                  <div className="flex items-center gap-2.5"><VendorLogo model={e.id} size={28} /><div>
                   <div className="font-[650]">{e.name}</div>
                   <div className="text-[12px] text-[#616161]">{e.id}</div>
+                  </div></div>
                 </td>
                 <td className="px-3 py-2.5">
                   <span className="rounded-lg bg-[rgba(0,0,0,0.06)] px-2 py-0.5 text-[12px] font-[550] text-[#616161]">{e.access === "ai-gateway" ? "AI Gateway" : "Vendor API"}</span>

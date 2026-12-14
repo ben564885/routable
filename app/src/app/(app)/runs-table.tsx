@@ -1,5 +1,7 @@
 "use client";
 
+import { VendorLogo } from "../vendor-logo";
+
 import Link from "next/link";
 import { KIND, LABEL, Progress, ago, runGroup, type Group, type Run } from "../board-view";
 import { Badge } from "@/components/ui/badge";
@@ -41,7 +43,7 @@ export function RunsTable({ runs }: { runs: Run[] }) {
         const done = r.steps.filter((x) => x.state === "completed").length;
         return (
           <Link key={r.runId} href={`/runs/${r.runId}`} className={`${COLS} min-h-11 border-b border-[#ebebeb] px-3 py-1.5 text-[13px] transition-colors last:border-0 hover:bg-[#f7f7f7]`}>
-            <span className="truncate font-[650] text-[#303030]">{r.model}</span>
+            <span className="flex min-w-0 items-center gap-2.5"><VendorLogo model={r.model} /><span className="truncate font-[650] text-[#303030]">{r.model}</span></span>
             <span><StatusBadge r={r} /></span>
             <span className="truncate text-[#616161]">{runGroup(r) === "routed" ? "Merged" : at(r)}</span>
             <span className="flex items-center gap-2.5"><span className="flex-1"><Progress steps={r.steps} /></span><span className="w-7 text-right text-[12px] tabular-nums text-[#616161]">{done}/7</span></span>

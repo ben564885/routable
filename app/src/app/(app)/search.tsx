@@ -2,13 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Bot, Boxes, FileText, LayoutList, Search } from "lucide-react";
+import { Bot, FileText, Search } from "lucide-react";
 import {
   Command, CommandEmpty, CommandGroup, CommandGroupLabel, CommandInput, CommandItem, CommandItemIcon, CommandItemText, CommandList,
 } from "@ui-sdk/react/command";
 import { Dialog, DialogBackdrop, DialogContent, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog";
 import { useRuns } from "../board-view";
 import { StatusBadge } from "./runs-table";
+import { VendorLogo } from "../vendor-logo";
 
 const AGENTS = ["planner", "adapter-droid", "bench", "gate", "wiring-droid", "qa", "release"];
 const PAGES: [string, string][] = [["Inbox", "/inbox"], ["Runs", "/board"], ["Agents", "/agents"], ["Models", "/models"], ["Landing page", "/"]];
@@ -46,7 +47,7 @@ export function SearchBox({ models, className }: { models: { id: string; name: s
               <CommandGroupLabel className={label}>Runs</CommandGroupLabel>
               {(runs ?? []).map((r) => (
                 <CommandItem key={r.runId} value={`run:/runs/${r.runId}`} label={r.model} keywords={[r.runId, "run"]} className={item}>
-                  <CommandItemIcon className={icon}><LayoutList /></CommandItemIcon>
+                  <CommandItemIcon className={icon}><VendorLogo model={r.model} size={18} /></CommandItemIcon>
                   <CommandItemText className="truncate font-[550]" />
                   <span className="ml-auto"><StatusBadge r={r} /></span>
                 </CommandItem>
@@ -56,7 +57,7 @@ export function SearchBox({ models, className }: { models: { id: string; name: s
               <CommandGroupLabel className={label}>Routed models</CommandGroupLabel>
               {models.map((m) => (
                 <CommandItem key={m.id} value={`model:/models#${m.id}`} label={m.id} keywords={[m.name, "model"]} className={item}>
-                  <CommandItemIcon className={icon}><Boxes /></CommandItemIcon>
+                  <CommandItemIcon className={icon}><VendorLogo model={m.id} size={18} /></CommandItemIcon>
                   <CommandItemText className="truncate" />
                   <span className="ml-auto text-[12px] text-[#8a8a8a]">{m.name}</span>
                 </CommandItem>

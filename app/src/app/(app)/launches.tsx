@@ -1,5 +1,7 @@
 "use client";
 
+import { VendorLogo } from "../vendor-logo";
+
 import { useEffect, useState } from "react";
 import { Check, Clock, Loader2, Play, Radar } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ui-sdk/react/select";
@@ -77,7 +79,7 @@ export function Launches() {
       <ul>
         {launches.map((l) => (
           <li key={l.id} className="flex items-center gap-3 border-t border-[#ebebeb] px-4 py-2">
-            <span className="font-mono text-[12px] font-[550] text-[#303030]">{l.model}</span>
+            <VendorLogo model={l.model} /><span className="font-mono text-[12px] font-[550] text-[#303030]">{l.model}</span>
             <span className="text-[12px] text-[#8a8a8a]">Released {day(l.released)}</span>
             <span className="text-[12px] text-[#616161]">{price(l.text)}</span>
             <button onClick={() => start(l.id)} disabled={!!busy[l.id]} className="p-btn p-btn-primary ml-auto">
