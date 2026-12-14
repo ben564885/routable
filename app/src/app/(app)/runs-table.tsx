@@ -3,6 +3,8 @@
 import { VendorLogo } from "../vendor-logo";
 
 import Link from "next/link";
+import { useState } from "react";
+import { Check, Loader2 } from "lucide-react";
 import { KIND, LABEL, Progress, ago, runGroup, type Group, type Run } from "../board-view";
 import { Badge } from "@/components/ui/badge";
 
@@ -30,7 +32,27 @@ function at(r: Run) {
   return s ? `${LABEL[s.step]} · ${KIND[s.step]}` : "Done";
 }
 
-const COLS = "grid grid-cols-[minmax(0,1.6fr)_140px_minmax(0,1.2fr)_minmax(0,1.3fr)_90px] items-center gap-4";
+const COLS = "grid grid-cols-[minmax(0,1.6fr)_140px_minmax(0,1.1fr)_minmax(0,1.2fr)_150px] items-center gap-4";
+
+/** Approve from the list, without opening the run. One click; the button turns into a check. */
+function ApproveInline({ runId }: { runId: string }) {
+  const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  async function go(e: React.MouseEvent) {
+    e.preventDefault(); e.stopPropagation();
+    if (state !== "idle" && state !== "error") return;
+    setState("busy");
+    const r = await fetch(`/api/runs/${runId}/approve`, { method: "POST", body: JSON.stringify({ name: "Voxline platform lead" }) }).then((x) => x.json()).catch(() => ({ ok: false }));
+    setState(r.ok ? "done" : "error");
+  }
+  if (state === "done")
+    return <span className="inline-flex h-7 items-center gap-1.5 bg-[#affebf] px-2.5 text-[12px] font-[650] text-[#014b40] [animation:pop_.45s_cubic-bezier(.2,1.4,.4,1)]"><Check className="size-3.5" strokeWidth={3} />Approved</span>;
+  return (
+    <button onClick={go} disabled={state === "busy"} className="p-btn p-btn-primary !h-7 !text-[12px]">
+      {state === "busy" ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" strokeWidth={2.6} />}
+      {state === "error" ? "Try again" : "Approve & merge"}
+    </button>
+  );
+}
 
 /** A Polaris IndexTable of runs. */
 export function RunsTable({ runs }: { runs: Run[] }) {
@@ -50,7 +72,7 @@ export function RunsTable({ runs }: { runs: Run[] }) {
             <span><StatusBadge r={r} /></span>
             <span className="truncate text-[#616161]">{runGroup(r) === "routed" ? "Merged" : at(r)}</span>
             <span className="flex items-center gap-2.5"><span className="flex-1"><Progress steps={r.steps} /></span><span className="w-7 text-right text-[12px] tabular-nums text-[#616161]">{done}/7</span></span>
-            <span className="text-right text-[#616161]">{ago(r.createdAt)}</span>
+            <span className="flex justify-end text-[#616161]">{runGroup(r) === "approval" ? <ApproveInline runId={r.runId} /> : ago(r.createdAt)}</span>
           </Link>
         );
       })}
