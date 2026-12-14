@@ -9,6 +9,7 @@ import { KIND, LABEL, Progress, StepDot, ago, runStatus, stateText, type Run } f
 import { PageHeader } from "../../topbar";
 import { StatusBadge } from "../../runs-table";
 import { Button } from "@/components/ui/button";
+import { Workflow } from "./workflow";
 
 type Msg = { id: string; text: string; createdAt: string; by: { handle?: string; name?: string; profile?: string | null } };
 type Data = {
@@ -85,37 +86,10 @@ export function RunView({ id }: { id: string }) {
       <BoardTrace data={data} />
       <div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <ol className="p-card relative space-y-6 p-4 before:absolute before:bottom-8 before:left-8 before:top-8 before:w-px before:bg-[#ebebeb]">
-          {data.threads.map((t) => {
-            const msgs = t.thread?.replies ?? [];
-            return (
-              <li key={t.step} className="relative flex gap-4">
-                <Avatar step={t.step} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1">
-                    <h3 className="text-[14px] font-[650]">{LABEL[t.step]}</h3>
-                    <span className="rounded-lg bg-[rgba(0,0,0,0.06)] px-1.5 py-px text-[12px] font-[550] text-[#616161]">{KIND[t.step]}</span>
-                    <span className="flex items-center gap-1.5 text-xs text-[#16132e]/50"><StepDot state={t.state} size="h-1.5 w-1.5" />{stateText(t.state)}</span>
-                  </div>
-                  {msgs.length === 0 && <p className="mt-1.5 text-sm text-[#16132e]/40">Waits for the step before it.</p>}
-                  <div className="mt-2.5 space-y-2">
-                    {msgs.map((m) => (
-                      <div key={m.id} className="rounded-[10px] bg-[#f7f7f7] px-3 py-2.5">
-                        <div className="mb-1 flex items-center gap-2 text-[11px] text-[#16132e]/45">
-                          <span className="font-mono font-medium text-[#16132e]/70">{who(m)}</span>· {time(m.createdAt)}
-                        </div>
-                        <div className="post text-[13px] leading-5 text-[#303030]">
-                          <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-          <Composer id={id} />
-        </ol>
+        <div className="space-y-4">
+          <Workflow threads={data.threads} model={run.model} />
+          <div className="p-card p-4"><ol><Composer id={id} /></ol></div>
+        </div>
 
         <aside className="lg:sticky lg:top-4 lg:self-start">
           <div className="p-card p-4">
