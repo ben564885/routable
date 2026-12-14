@@ -1,3 +1,4 @@
 # Changelog
 
+- 2026-12-14: Added mistral Voxtral Mini Transcribe 3 (`mistral/voxtral-mini-transcribe-3`) at $0.0035/min. Benchmark WER 2.23%, p50 524 ms.
 - 2026-12-13: Added ElevenLabs Scribe v2 (`elevenlabs/scribe-v2`) at $0.0037/min. Benchmark WER 2.46%, p50 448 ms.

@@ -16,9 +16,9 @@
     "addedAt": "2026-10-02",
     "bench": {
       "wer": 0.029,
-      "latencyP50Ms": 228,
+      "latencyP50Ms": 226,
       "clips": 20,
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     }
   },
   {
@@ -37,9 +37,9 @@
     "addedAt": "2026-08-19",
     "bench": {
       "wer": 0.0156,
-      "latencyP50Ms": 3623,
+      "latencyP50Ms": 3689,
       "clips": 20,
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     }
   },
   {
@@ -53,11 +53,34 @@
     ],
     "status": "routed",
     "bench": {
-      "wer": 0.0246,
-      "latencyP50Ms": 448,
+      "wer": 0.0201,
+      "latencyP50Ms": 336,
       "clips": 20,
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "addedAt": "2026-12-13"
+  },
+  {
+    "id": "mistral/voxtral-mini-transcribe-3",
+    "vendor": "mistral",
+    "name": "Voxtral Mini Transcribe 3",
+    "access": "ai-gateway",
+    "pricePerMinute": 0.0035,
+    "languages": [
+      "en",
+      "fr",
+      "es",
+      "de",
+      "it",
+      "pt"
+    ],
+    "status": "routed",
+    "bench": {
+      "wer": 0.0223,
+      "latencyP50Ms": 524,
+      "clips": 20,
+      "date": "2026-12-14"
+    },
+    "addedAt": "2026-12-14"
   }
 ]
