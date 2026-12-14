@@ -3,6 +3,16 @@ import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+// The venue network sometimes drops a request without an error, and fetch has no time limit, so one Board call
+// could hang a step forever. Every request gets 60 s, except the Board's long-lived event stream.
+const plainFetch = globalThis.fetch;
+globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
+  const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  if (/events|stream/i.test(url)) return plainFetch(input, init);
+  const limit = AbortSignal.timeout(60_000);
+  return plainFetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, limit]) : limit });
+}) as typeof fetch;
+
 /**
  * The project's OIDC token is for AI Gateway and Sandbox only. Board must act as the person
  * running the floor (their \`vercel login\`), with one profile per agent, so take it out of the env.

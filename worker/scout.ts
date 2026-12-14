@@ -60,3 +60,18 @@ export async function scout() {
     } catch (e) { console.error("[scout]", (e as Error).message); }
   }
 }
+
+/** Launches started from the web: the web labels them requested=yes, and this starts the run in the launch's own thread. */
+export async function requested() {
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 5000));
+    try {
+      const { threads } = (await team.threads({ channel: CHANNEL, label: { kind: "launch" }, limit: 20 } as never)) as unknown as { threads: { message: { id: string; labels: Record<string, string> } }[] };
+      for (const { message: m } of threads.filter((t) => t.message.labels.requested === "yes")) {
+        console.log(`[scout] start requested on the web: ${m.labels.model}`);
+        const { startRun } = await import("./start.ts");
+        await startRun(m.labels.model, "", "Start run on the web", m.id);
+      }
+    } catch (e) { console.error("[scout] requested", (e as Error).message); }
+  }
+}

@@ -8,3 +8,4 @@ node_modules
 .DS_Store
 sleigh-the-backlog-brief.md
 CONTEXT.md
+.capture/

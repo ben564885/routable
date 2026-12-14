@@ -320,5 +320,5 @@ async function commands() {
 }
 
 console.log(`factory floor up: ${STEPS.join(", ")} + approvals + commands + scout`);
-const { scout } = await import("./scout.ts");
-await Promise.all([...STEPS.map(loop), approvals(), commands(), scout()]);
+const { scout, requested } = await import("./scout.ts");
+await Promise.all([...STEPS.map(loop), approvals(), commands(), scout(), requested()]);

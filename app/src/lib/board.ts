@@ -152,7 +152,9 @@ export async function listLaunches(): Promise<Launch[]> {
 export async function startLaunch(id: string) {
   const launches = await listLaunches();
   if (!launches.some((l) => l.id === id)) throw new Error("That launch is already running or gone.");
-  await team().reply(id, "start");
+  // The worker does not see its own account's messages in the event feed, so the web marks the launch and the worker polls for it.
+  await team().label(id, { set: { requested: "yes" } } as never);
+  await team().reply(id, "start (Start run on routable.vercel.app)");
 }
 
 const CONFIG = "routable-config";
