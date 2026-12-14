@@ -1,5 +1,6 @@
 import type { SttAdapter } from "./types.ts";
 import { groqWhisper } from "./providers/groq-whisper.ts";
+import { mistralVoxtralMiniTranscribe3 } from "./providers/mistral-voxtral-mini-transcribe-3.ts";
 import { assemblyaiUniversal2 } from "./providers/assemblyai-universal-2.ts";
 import { elevenlabsScribeV2 } from "./providers/elevenlabs-scribe-v2.ts";
 
@@ -10,5 +11,6 @@ import { elevenlabsScribeV2 } from "./providers/elevenlabs-scribe-v2.ts";
 export const adapters: Record<string, SttAdapter> = {
   "groq/whisper-large-v3-turbo": groqWhisper("whisper-large-v3-turbo"),
   "assemblyai/universal-2": assemblyaiUniversal2,
+  "mistral/voxtral-mini-transcribe-3": mistralVoxtralMiniTranscribe3,
   "elevenlabs/scribe-v2": elevenlabsScribeV2,
 };
