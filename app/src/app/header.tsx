@@ -26,7 +26,7 @@ export function Header() {
             href="/board"
             className={`ml-2 inline-flex h-9 items-center rounded-full px-4 font-semibold transition ${onHero ? "bg-white text-[#16132e] hover:bg-[#eef0ff]" : "bg-[#16132e] text-white hover:bg-[#2a2550]"}`}
           >
-            Start a run
+            Judges Click Here
           </Link>
         </div>
       </nav>
