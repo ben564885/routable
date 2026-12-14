@@ -66,7 +66,7 @@ export function Launches() {
   }
   if (!launches) return null;
   return (
-    <div className="p-card mb-4 overflow-hidden">
+    <div data-tour="launches" className="p-card mb-4 overflow-hidden">
       <div className="flex items-center gap-2.5 px-4 pb-2 pt-3">
         <span className="grid size-7 place-items-center bg-[#36fba1] text-[#0a0a0a]"><Radar className="size-4" strokeWidth={2.2} /></span>
         <div>
@@ -77,12 +77,12 @@ export function Launches() {
       </div>
       {launches.length === 0 && <div className="border-t border-[#ebebeb] px-4 py-3 text-[12px] text-[#616161]">No new launches. Every speech model on AI Gateway from the last 60 days is routed, running or checked.</div>}
       <ul>
-        {launches.map((l) => (
+        {launches.map((l, i) => (
           <li key={l.id} className="flex items-center gap-3 border-t border-[#ebebeb] px-4 py-2">
             <VendorLogo model={l.model} /><span className="font-mono text-[12px] font-[550] text-[#303030]">{l.model}</span>
             <span className="text-[12px] text-[#8a8a8a]">Released {day(l.released)}</span>
             <span className="text-[12px] text-[#616161]">{price(l.text)}</span>
-            <button onClick={() => start(l.id)} disabled={!!busy[l.id]} className="p-btn p-btn-primary ml-auto">
+            <button data-tour={i === 0 ? "first-start" : undefined} onClick={() => start(l.id)} disabled={!!busy[l.id]} className="p-btn p-btn-primary ml-auto">
               {busy[l.id] === "starting" ? <Loader2 className="size-3.5 animate-spin" /> : <Play className="size-3.5" />}
               {busy[l.id] === "started" ? "Started" : "Start run"}
             </button>
