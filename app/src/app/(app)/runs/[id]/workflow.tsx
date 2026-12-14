@@ -155,7 +155,7 @@ function Step({ t, last }: { t: Thread; last: boolean }) {
           <StateIcon state={t.state} />
           <span className="text-[14px] font-[600] text-[#303030]">{TITLE[t.step]}</span>
           {sum ? (
-            <span className="hidden min-w-0 items-center gap-1.5 truncate text-[12px] font-[500] text-[#5b4bd6] sm:flex"><Sparkles className="size-3.5 shrink-0" strokeWidth={2.2} /><span className="truncate">{sum}</span></span>
+            <span className="hidden min-w-0 items-center gap-1.5 truncate text-[12px] font-[500] text-[#616161] sm:flex"><Sparkles className="size-3.5 shrink-0" strokeWidth={2.2} /><span className="truncate">{sum}</span></span>
           ) : (
             <span className="hidden text-[12px] text-[#8a8a8a] sm:inline">{AGENT[t.step]} · {KIND[t.step]}</span>
           )}
