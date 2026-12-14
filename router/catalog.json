@@ -16,7 +16,7 @@
     "addedAt": "2026-10-02",
     "bench": {
       "wer": 0.029,
-      "latencyP50Ms": 280,
+      "latencyP50Ms": 254,
       "clips": 20,
       "date": "2026-12-14"
     }
@@ -37,7 +37,7 @@
     "addedAt": "2026-08-19",
     "bench": {
       "wer": 0.0156,
-      "latencyP50Ms": 3577,
+      "latencyP50Ms": 3689,
       "clips": 20,
       "date": "2026-12-14"
     }
@@ -53,8 +53,8 @@
     ],
     "status": "routed",
     "bench": {
-      "wer": 0.0223,
-      "latencyP50Ms": 409,
+      "wer": 0.0268,
+      "latencyP50Ms": 386,
       "clips": 20,
       "date": "2026-12-14"
     },
@@ -77,7 +77,7 @@
     "status": "routed",
     "bench": {
       "wer": 0.0223,
-      "latencyP50Ms": 486,
+      "latencyP50Ms": 472,
       "clips": 20,
       "date": "2026-12-14"
     },
@@ -120,6 +120,29 @@
     "bench": {
       "wer": 0.0179,
       "latencyP50Ms": 3810,
+      "clips": 20,
+      "date": "2026-12-14"
+    },
+    "addedAt": "2026-12-14"
+  },
+  {
+    "id": "google/gemini-transcribe-1",
+    "vendor": "google",
+    "name": "Gemini Transcribe 1",
+    "access": "ai-gateway",
+    "pricePerMinute": 0.0039,
+    "languages": [
+      "af",
+      "am",
+      "ar",
+      "az",
+      "be",
+      "bg"
+    ],
+    "status": "routed",
+    "bench": {
+      "wer": 0.0246,
+      "latencyP50Ms": 1189,
       "clips": 20,
       "date": "2026-12-14"
     },
