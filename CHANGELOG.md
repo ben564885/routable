@@ -1,4 +1,5 @@
 # Changelog
+- 2026-12-14: Added google Gemini Transcribe 1 (`google/gemini-transcribe-1`) at $0.0039/min. Benchmark WER 2.46%, p50 1189 ms.
 - 2026-12-14: Added AssemblyAI STT-3.7 (`assemblyai/stt-3.7`) at $0.0035/min. Benchmark WER 1.79%, p50 3810 ms.
 - 2026-12-13: Added google Gemini 3.5 Transcribe (`google/gemini-3.5-transcribe`) at $0.0062/min. Benchmark WER 2.90%, p50 1322 ms.
 
