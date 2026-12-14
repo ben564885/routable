@@ -37,7 +37,21 @@ export function authorName(by: Author): string {
   return by.profile ?? by.handle ?? by.name ?? "someone";
 }
 
-export async function listRuns(): Promise<RunSummary[]> {
+// Board allows 1,500 requests a minute per login, shared with the worker. Viewers share one result for a few seconds.
+const memo = new Map<string, { at: number; value: Promise<unknown> }>();
+function cached<T>(key: string, ms: number, load: () => Promise<T>): Promise<T> {
+  const hit = memo.get(key);
+  if (hit && Date.now() - hit.at < ms) return hit.value as Promise<T>;
+  const value = load().catch((e) => { memo.delete(key); throw e; });
+  memo.set(key, { at: Date.now(), value });
+  return value;
+}
+
+export function listRuns(): Promise<RunSummary[]> {
+  return cached("runs", 5000, listRunsNow);
+}
+
+async function listRunsNow(): Promise<RunSummary[]> {
   const t = team();
   const { threads } = (await t.threads({ channel: CHANNEL, label: { kind: "run" }, limit: 20 } as never)) as unknown as {
     threads: { message: Msg }[];
@@ -68,7 +82,11 @@ export async function listRuns(): Promise<RunSummary[]> {
   return runs.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export async function getRun(runId: string) {
+export function getRun(runId: string) {
+  return cached(`run:${runId}`, 4000, () => getRunNow(runId));
+}
+
+async function getRunNow(runId: string) {
   const runs = await listRuns();
   const run = runs.find((r) => r.runId === runId);
   if (!run) return null;
@@ -141,7 +159,11 @@ export async function createRun(modelId: string, source: string | undefined, req
 export type Launch = { id: string; model: string; released: number; text: string; createdAt: string };
 
 /** Launches the scout agent posted that nobody has started yet. */
-export async function listLaunches(): Promise<Launch[]> {
+export function listLaunches(): Promise<Launch[]> {
+  return cached("launches", 8000, listLaunchesNow);
+}
+
+async function listLaunchesNow(): Promise<Launch[]> {
   const { threads } = (await team().threads({ channel: CHANNEL, label: { kind: "launch" }, limit: 20 } as never)) as unknown as { threads: { message: Msg }[] };
   return threads
     .map(({ message: m }) => ({ id: m.id, model: m.labels.model, released: Number(m.labels.released ?? 0), text: m.text, createdAt: m.createdAt }))

@@ -17,26 +17,29 @@ export type Run = {
   steps: { step: string; id: string; state: string; result: string | null }[];
 };
 
-export function useRuns(intervalMs = 4000) {
-  const [runs, setRuns] = useState<Run[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+// One shared poll for every part of the page (sidebar, search, lists), so a page makes one request at a time.
+let shared: { runs: Run[] | null; error: string | null } = { runs: null, error: null };
+const listeners = new Set<() => void>();
+let timer: ReturnType<typeof setInterval> | null = null;
+async function pollRuns() {
+  try {
+    const r = await fetch("/api/runs", { cache: "no-store" }).then((x) => x.json());
+    shared = { runs: r.runs ?? shared.runs, error: r.error ?? null };
+  } catch (e) {
+    shared = { ...shared, error: (e as Error).message };
+  }
+  listeners.forEach((l) => l());
+}
+
+export function useRuns(_intervalMs = 6000) {
+  const [, force] = useState(0);
   useEffect(() => {
-    let live = true;
-    const tick = async () => {
-      try {
-        const r = await fetch("/api/runs", { cache: "no-store" }).then((x) => x.json());
-        if (!live) return;
-        setRuns(r.runs);
-        setError(r.error ?? null);
-      } catch (e) {
-        if (live) setError((e as Error).message);
-      }
-    };
-    tick();
-    const id = setInterval(tick, intervalMs);
-    return () => { live = false; clearInterval(id); };
-  }, [intervalMs]);
-  return { runs, error };
+    const l = () => force((n) => n + 1);
+    listeners.add(l);
+    if (!timer) { pollRuns(); timer = setInterval(pollRuns, 6000); }
+    return () => { listeners.delete(l); if (!listeners.size && timer) { clearInterval(timer); timer = null; } };
+  }, []);
+  return shared;
 }
 
 export function stateText(state: string) {
