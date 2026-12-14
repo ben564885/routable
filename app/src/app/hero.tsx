@@ -81,7 +81,7 @@ export function Hero() {
                 href="/board"
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-7 text-base font-semibold text-[#16132e] transition hover:bg-[#eef0ff] sm:h-14 sm:text-lg"
               >
-                Open the board
+                Open the Board (Judges Click Here)
                 <ArrowRight />
               </a>
               <a href="/models" className="inline-flex h-12 items-center px-4 text-base font-semibold text-white/80 transition hover:text-white sm:h-14 sm:text-lg">
