@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronDown, Circle, ExternalLink, Loader2, X } from "lucide-react";
+import { Check, ChevronDown, Circle, ExternalLink, Loader2, Sparkles, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { KIND, LABEL } from "../../../board-view";
@@ -88,6 +88,38 @@ function items(t: Thread): Item[] {
   return out;
 }
 
+/** One short line with what the step found, shown on the closed card. */
+function summary(t: Thread): string | null {
+  const x = all(t);
+  const sha = (t.result ?? "").match(/\b([0-9a-f]{7})\b/)?.[1];
+  const files = [...x.matchAll(/^\s*(router\/\S+|CHANGELOG\.md)\s*\|/gm)].length;
+  switch (t.step) {
+    case "spec": {
+      const price = (t.result ?? x).match(/\$[\d.]+\/min/)?.[0];
+      const unit = (t.result ?? "").split(",")[1]?.trim() || x.match(/Billing:\s*([a-z ]+?)\s*→/i)?.[1];
+      return price ? `${price}${unit ? ` · billed per ${unit}` : ""}` : null;
+    }
+    case "adapter": case "wiring": return sha ? `commit ${sha}${files ? ` · ${files} file${files > 1 ? "s" : ""}` : ""}` : null;
+    case "bench": {
+      const row = x.split("\n").find((l) => l.includes("(new)"))?.split("|").map((c) => c.trim());
+      const best = Math.min(...x.split("\n").filter((l) => /^\|\s*`/.test(l) && !l.includes("(new)")).map((l) => parseFloat(l.split("|")[2])).filter((n) => !isNaN(n)));
+      return row ? `WER ${row[2]} · ${row[3]}${isFinite(best) ? ` · best routed ${best.toFixed(2)}%` : ""}` : null;
+    }
+    case "gate": return t.result === "pass" ? "Route it" : t.result ? "Not routed" : null;
+    case "qa": {
+      const ok = (x.match(/✅/g) ?? []).length, bad = (x.match(/❌/g) ?? []).length;
+      const last = x.split("QA passed").length > 1 ? "passed" : bad ? "failed" : "";
+      return ok || bad ? `${Math.min(ok, 7)}/7 checks ${last || "passed"}` : null;
+    }
+    case "review": {
+      const pr = x.match(/\/pull\/(\d+)/)?.[1];
+      if (/merged/.test(t.result ?? "")) return `PR #${pr} · merged`;
+      return pr ? `PR #${pr} · waiting for you` : null;
+    }
+  }
+  return null;
+}
+
 function duration(t: Thread): string | null {
   const r = t.thread?.replies ?? [];
   if (r.length < 2) return null;
@@ -106,7 +138,12 @@ function StateIcon({ state }: { state: string }) {
 
 function Step({ t, last }: { t: Thread; last: boolean }) {
   const list = items(t);
-  const [open, setOpen] = useState(t.state !== "waiting" && t.state !== "ready");
+  // By default only the active step is open; a click overrides that for this card.
+  const active = t.state === "claimed" || t.state === "blocked" || t.state === "failed";
+  const [manual, setManual] = useState<boolean | null>(null);
+  const open = manual ?? active;
+  const setOpen = (v: boolean) => setManual(v);
+  const sum = t.state === "completed" || t.state === "blocked" ? summary(t) : null;
   const [log, setLog] = useState(false);
   const d = duration(t);
   return (
@@ -117,7 +154,11 @@ function Step({ t, last }: { t: Thread; last: boolean }) {
         <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-3 bg-[#fafafa] px-4 py-2.5 text-left">
           <StateIcon state={t.state} />
           <span className="text-[14px] font-[600] text-[#303030]">{TITLE[t.step]}</span>
-          <span className="hidden text-[12px] text-[#8a8a8a] sm:inline">{AGENT[t.step]} · {KIND[t.step]}</span>
+          {sum ? (
+            <span className="hidden min-w-0 items-center gap-1.5 truncate text-[12px] font-[500] text-[#5b4bd6] sm:flex"><Sparkles className="size-3.5 shrink-0" strokeWidth={2.2} /><span className="truncate">{sum}</span></span>
+          ) : (
+            <span className="hidden text-[12px] text-[#8a8a8a] sm:inline">{AGENT[t.step]} · {KIND[t.step]}</span>
+          )}
           <span className="ml-auto text-[12px] tabular-nums text-[#8a8a8a]">{d ?? (t.state === "claimed" ? "working…" : "")}</span>
           <ChevronDown className={`size-4 text-[#8a8a8a] transition ${open ? "rotate-180" : ""}`} />
         </button>
