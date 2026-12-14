@@ -142,7 +142,7 @@ export type Launch = { id: string; model: string; released: number; text: string
 
 /** Launches the scout agent posted that nobody has started yet. */
 export async function listLaunches(): Promise<Launch[]> {
-  const { threads } = (await team().threads({ channel: CHANNEL, label: { kind: "launch" }, limit: 50 } as never)) as unknown as { threads: { message: Msg }[] };
+  const { threads } = (await team().threads({ channel: CHANNEL, label: { kind: "launch" }, limit: 20 } as never)) as unknown as { threads: { message: Msg }[] };
   return threads
     .map(({ message: m }) => ({ id: m.id, model: m.labels.model, released: Number(m.labels.released ?? 0), text: m.text, createdAt: m.createdAt }))
     .sort((a, b) => b.released - a.released);

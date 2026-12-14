@@ -104,7 +104,16 @@ export function saveRun(s: RunState) {
 export const worktree = (s: RunState) => join(runsDir, s.runId, "repo");
 
 export function sh(cmd: string, args: string[], cwd = ROOT): string {
-  return execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  // GitHub over this venue's network sometimes times out: network git commands get 60 s and three tries.
+  const network = cmd === "git" && ["push", "fetch", "pull"].includes(args.find((a) => !a.startsWith("-")) ?? "");
+  for (let i = 1; ; i++) {
+    try {
+      return execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: network ? 60_000 : undefined }).trim();
+    } catch (e) {
+      if (!network || i >= 3) throw e;
+      execFileSync("sleep", [String(3 * i)]);
+    }
+  }
 }
 
 /** Run a Factory Droid headless in the run's worktree, with a time limit and one retry on a faster model. */

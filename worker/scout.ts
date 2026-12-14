@@ -19,7 +19,7 @@ function pricePerMinute(p: Record<string, string> = {}): string {
 }
 
 async function known(kind: string): Promise<Set<string>> {
-  const { threads } = (await team.threads({ channel: CHANNEL, label: { kind }, limit: 100 } as never)) as unknown as { threads: { message: { labels: Record<string, string> } }[] };
+  const { threads } = (await team.threads({ channel: CHANNEL, label: { kind }, limit: 20 } as never)) as unknown as { threads: { message: { labels: Record<string, string> } }[] };
   return new Set(threads.map((t) => t.message.labels.model));
 }
 
