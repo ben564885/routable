@@ -87,7 +87,7 @@ export default function Home() {
           <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#08060f]/70 via-[#08060f]/30 to-[#08060f]/80" />
           <h2 className="text-balance text-4xl font-bold leading-[1.05] tracking-[-0.045em] sm:text-6xl">Every new model waits for your approval.</h2>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-            <Link href="/board?tour=1" className="inline-flex h-14 items-center rounded-full bg-white px-7 text-lg font-semibold text-[#16132e] transition hover:bg-white/85">
+            <Link href="/board?tour=1" className="inline-flex h-14 items-center rounded-full bg-white px-7 text-lg font-extrabold text-[#16132e] transition hover:bg-white/85">
               Open the board
             </Link>
             <a href="https://github.com/ben564885/routable" className="inline-flex h-14 items-center px-5 text-lg font-semibold text-white/75 transition hover:text-white">

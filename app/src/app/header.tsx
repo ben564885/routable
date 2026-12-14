@@ -24,7 +24,7 @@ export function Header() {
           <a href="https://github.com/ben564885/routable" className={`${link} hidden sm:inline`}>GitHub</a>
           <Link
             href="/board?tour=1"
-            className={`ml-2 inline-flex h-9 items-center rounded-full px-4 font-semibold transition ${onHero ? "bg-white text-[#16132e] hover:bg-[#eef0ff]" : "bg-[#16132e] text-white hover:bg-[#2a2550]"}`}
+            className={`ml-2 inline-flex h-9 items-center rounded-full px-4 font-extrabold transition ${onHero ? "bg-white text-[#16132e] hover:bg-[#eef0ff]" : "bg-[#16132e] text-white hover:bg-[#2a2550]"}`}
           >
             Judges Click Here
           </Link>

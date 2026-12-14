@@ -67,7 +67,7 @@ export function RunsTable({ runs }: { runs: Run[] }) {
       {sorted.map((r, i) => {
         const done = r.steps.filter((x) => x.state === "completed").length;
         return (
-          <Link key={r.runId} data-tour={sorted.findIndex((x) => runGroup(x) === "approval") === i ? "approval-row" : undefined} href={`/runs/${r.runId}`} className={`${COLS} min-h-11 border-b border-[#ebebeb] px-3 py-1.5 text-[13px] transition-colors last:border-0 hover:bg-[#f7f7f7]`}>
+          <Link key={r.runId} data-tour={sorted.findIndex((x) => runGroup(x) === "approval") === i ? "approval-row" : sorted.findIndex((x) => runGroup(x) === "routed") === i ? "details-row" : undefined} href={`/runs/${r.runId}`} className={`${COLS} min-h-11 border-b border-[#ebebeb] px-3 py-1.5 text-[13px] transition-colors last:border-0 hover:bg-[#f7f7f7]`}>
             <span className="flex min-w-0 items-center gap-2.5"><VendorLogo model={r.model} /><span className="truncate font-[650] text-[#303030]">{r.model}</span></span>
             <span><StatusBadge r={r} /></span>
             <span className="truncate text-[#616161]">{runGroup(r) === "routed" ? "Merged" : at(r)}</span>

@@ -10,6 +10,7 @@ import { PageHeader } from "../../topbar";
 import { StatusBadge } from "../../runs-table";
 import { Button } from "@/components/ui/button";
 import { Workflow } from "./workflow";
+import { Tour } from "../../tour";
 
 type Msg = { id: string; text: string; createdAt: string; by: { handle?: string; name?: string; profile?: string | null } };
 type Data = {
@@ -86,6 +87,7 @@ export function RunView({ id }: { id: string }) {
         actions={<span className="text-[12px] text-[#616161]">Started {ago(run.createdAt)} · 7 Board tasks</span>}
       />
       <BoardTrace data={data} />
+      <Tour page="run" />
       <div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-4">

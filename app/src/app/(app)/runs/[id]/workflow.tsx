@@ -198,7 +198,7 @@ function Step({ t, last }: { t: Thread; last: boolean }) {
 /** The run as a workflow: one card per agent, its facts as chips, its raw log one click away. */
 export function Workflow({ threads, model }: { threads: Thread[]; model: string }) {
   return (
-    <div className="p-card p-4">
+    <div data-tour="workflow" className="p-card p-4">
       <div className="mb-4 flex items-center gap-2.5">
         <VendorLogo model={model} size={22} />
         <span className="text-[14px] font-[650]">Workflow</span>
