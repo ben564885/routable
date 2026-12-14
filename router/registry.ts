@@ -4,6 +4,7 @@ import { mistralVoxtralMiniTranscribe3 } from "./providers/mistral-voxtral-mini-
 import { assemblyaiUniversal2 } from "./providers/assemblyai-universal-2.ts";
 import { elevenlabsScribeV2 } from "./providers/elevenlabs-scribe-v2.ts";
 import { googleGemini35Transcribe } from "./providers/google-gemini-3-5-transcribe.ts";
+import { inworldInworldStt1 } from "./providers/inworld-inworld-stt-1.ts";
 
 /**
  * Every adapter the router can call, by catalog id.
@@ -15,4 +16,5 @@ export const adapters: Record<string, SttAdapter> = {
   "mistral/voxtral-mini-transcribe-3": mistralVoxtralMiniTranscribe3,
   "elevenlabs/scribe-v2": elevenlabsScribeV2,
   "google/gemini-3.5-transcribe": googleGemini35Transcribe,
+  "inworld/inworld-stt-1": inworldInworldStt1,
 };
