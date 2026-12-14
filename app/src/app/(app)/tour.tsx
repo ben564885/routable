@@ -22,8 +22,10 @@ export function Tour() {
   const [at, setAt] = useState("8:00 AM");
 
   useEffect(() => {
-    const force = new URLSearchParams(location.search).has("tour");
-    if (!force && localStorage.getItem(KEY)) return;
+    // Show the tour when the visitor arrives from the landing page (?tour=1), every time, and not on a refresh:
+    // the parameter is removed from the address bar as soon as the tour starts.
+    if (!new URLSearchParams(location.search).has("tour")) return;
+    history.replaceState(null, "", location.pathname);
     fetch("/api/scout").then((r) => r.json()).then((d) => d.at && setAt(label12(d.at))).catch(() => {});
     // Wait until the launches card has loaded, then start.
     const t = setInterval(() => { if (document.querySelector('[data-tour="launches"]')) { clearInterval(t); setStep(0); } }, 200);
