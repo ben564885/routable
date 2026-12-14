@@ -50,3 +50,5 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 /* Every clickable control shows a pointer (Tailwind 4 resets buttons to the default cursor). */
 button, [role="button"], a[href], select, summary, label:has(input[type="checkbox"]), input[type="submit"] { cursor: pointer; }
 button:disabled, [aria-disabled="true"], select:disabled { cursor: not-allowed; }
+
+@keyframes pop { 0% { transform: scale(.92); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }

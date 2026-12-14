@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Loader2, SendHorizontal } from "lucide-react";
+import { Check, Loader2, SendHorizontal } from "lucide-react";
 import { KIND, LABEL, Progress, StepDot, ago, runStatus, stateText, type Run } from "../../../board-view";
 import { PageHeader } from "../../topbar";
 import { StatusBadge } from "../../runs-table";
@@ -35,6 +35,7 @@ export function RunView({ id }: { id: string }) {
   const [data, setData] = useState<Data | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [approved, setApproved] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -60,9 +61,10 @@ export function RunView({ id }: { id: string }) {
   const newRow = benchPost?.text.split("\n").find((l) => l.includes("(new)"))?.split("|").map((c) => c.trim());
 
   async function approve() {
+    if (busy || approved) return;
     setBusy(true);
     const r = await fetch(`/api/runs/${id}/approve`, { method: "POST", body: JSON.stringify({ name: "Voxline platform lead" }) }).then((x) => x.json());
-    setNote(r.ok ? "Approved. The release agent rebases, merges the PR, and Vercel redeploys the Models page." : `Could not approve: ${r.error}`);
+    if (r.ok) setApproved(true); else setNote(`Could not approve: ${r.error}`);
     setBusy(false);
   }
 
@@ -103,20 +105,23 @@ export function RunView({ id }: { id: string }) {
               ))}
             </dl>
             {run.merged ? (
-              <div className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm font-medium text-emerald-800 ring-1 ring-emerald-600/15">
-                Merged. <Link href="/models" className="underline underline-offset-2">See it on the Models page →</Link>
+              <div className="mt-4 flex items-center gap-3 bg-[#affebf] px-3.5 py-3 text-[13px] font-[650] text-[#014b40] [animation:pop_.45s_cubic-bezier(.2,1.4,.4,1)]">
+                <span className="grid size-6 place-items-center rounded-full bg-[#014b40] text-white"><Check className="size-3.5" strokeWidth={3} /></span>
+                <span>Merged. <Link href="/models" className="font-[550] underline underline-offset-2">See it on Models →</Link></span>
+              </div>
+            ) : run.approved || approved ? (
+              <div className="mt-3 flex items-center gap-3 bg-[#f1fff4] px-3.5 py-3 text-[13px] font-[650] text-[#014b40] ring-1 ring-[#29845a]/25 [animation:pop_.45s_cubic-bezier(.2,1.4,.4,1)]">
+                <span className="grid size-6 place-items-center rounded-full bg-[#29845a] text-white"><Check className="size-3.5" strokeWidth={3} /></span>
+                <span className="flex-1">Approved</span>
+                <span className="flex items-center gap-1.5 text-[12px] font-[450] text-[#29845a]"><Loader2 className="size-3.5 animate-spin" />Merging</span>
               </div>
             ) : (
               <>
-                <button
-                  onClick={approve}
-                  disabled={!canApprove || busy}
-                  className="p-btn-primary mt-3 !h-8 w-full !text-[13px]"
-                >
-                  {run.approved ? "Approved · merging…" : busy ? "Approving…" : "Approve & merge"}
+                <button onClick={approve} disabled={!canApprove || busy} className="p-btn-primary mt-3 !h-9 w-full !text-[13px]">
+                  {busy ? <><Loader2 className="size-3.5 animate-spin" />Approving…</> : "Approve & merge"}
                 </button>
                 <p className="mt-2 text-center text-[12px] leading-4 text-[#8a8a8a]">
-                  {canApprove ? "Merges the PR into main. Vercel redeploys the Models page." : run.approved ? "The release agent is merging." : "Opens when all agent steps are done."}
+                  {canApprove ? "Merges the PR into main. Vercel redeploys the Models page." : "Opens when all agent steps are done."}
                 </p>
               </>
             )}
@@ -135,6 +140,7 @@ function Composer({ id }: { id: string }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [approved, setApproved] = useState(false);
   async function send() {
     if (!text.trim()) return;
     setBusy(true);

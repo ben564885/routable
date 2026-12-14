@@ -229,18 +229,29 @@ async function approvals() {
       const { threads } = await team.threads({ channel: CHANNEL, label: { kind: "run", approved: "yes" } } as never);
       for (const t of threads as { message: { id: string; labels: Record<string, string> } }[]) {
         if (t.message.labels.merged) continue;
-        const s = await loadOrRebuildRun(t.message.labels.run);
-        if (!s.pr) continue;
-        const rebased = await rebaseOnMain(s);
-        await agent(AGENTS.review.profile).reply(s.tasks.review!, `Rebased \`${s.branch}\` on main before the merge: ${rebased}.`);
-        sh("gh", ["pr", "merge", s.pr, "--squash", "--repo", "ben564885/routable"]);
-        const rel = agent(AGENTS.review.profile);
-        await team.tasks.unblock(s.tasks.review!).catch(() => {});
-        const c = await rel.tasks.claim(s.tasks.review!);
-        await c.complete(`merged ${s.pr}`);
-        await team.label(s.rootId, { set: { merged: "yes" } } as never);
-        await rel.reply(s.rootId, `🟢 Merged ${s.pr}. \`${s.modelId}\` is routable. Vercel is redeploying the Models page.`);
-        console.log(`[approvals] merged ${s.pr}`);
+        try {
+          const s = await loadOrRebuildRun(t.message.labels.run);
+          if (!s.pr) continue;
+          if (!s.tasks.review) {
+            // An older copy of the state can lack the review task: find it on the Board.
+            const find = async (channel: string) => ((await team.tasks.list({ channel, label: { run: s.runId, step: "review" }, state: "all", limit: 5 } as never)) as unknown as { tasks: { message: { id: string } }[] }).tasks[0]?.message.id;
+            s.tasks.review = (await find(TASKS)) ?? (await find(CHANNEL));
+            if (!s.tasks.review) throw new Error(`no review task for ${s.runId}`);
+            saveRun(s);
+          }
+          const rel = agent(AGENTS.review.profile);
+          const rebased = await rebaseOnMain(s);
+          await rel.reply(s.tasks.review, `Rebased \`${s.branch}\` on main before the merge: ${rebased}.`);
+          try { sh("gh", ["pr", "merge", s.pr, "--squash", "--repo", "ben564885/routable"]); } catch (e) { if (!/already merged|MERGED/i.test(String((e as { stderr?: string }).stderr ?? e))) throw e; }
+          await team.tasks.unblock(s.tasks.review).catch(() => {});
+          const c = await rel.tasks.claim(s.tasks.review).catch(() => null);
+          await c?.complete(`merged ${s.pr}`);
+          await team.label(s.rootId, { set: { merged: "yes" } } as never);
+          await rel.reply(s.rootId, `🟢 Merged ${s.pr}. \`${s.modelId}\` is routable. Vercel is redeploying the Models page.`);
+          console.log(`[approvals] merged ${s.pr}`);
+        } catch (e) {
+          console.error("[approvals]", t.message.labels.run, (e as Error).message.slice(0, 200));
+        }
       }
     } catch (e) {
       console.error("[approvals]", (e as Error).message);
